@@ -22,6 +22,7 @@ import { timeWorkModule } from "../data/timeWork";
 import { timeSpeedDistanceModule } from "../data/timeSpeedDistance";
 import { averagesModule } from "../data/averages";
 import { mixturesAlligationModule } from "../data/mixturesAlligation";
+import { pipesCisternsModule } from "../data/pipesCisterns";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -82,6 +83,13 @@ const CHAPTERS = [
   description:
     "Master mixture ratios, concentrations, alligation, dilution, replacement and weighted price problems.",
   module: mixturesAlligationModule,
+  },
+  {
+  id: "pipes-cisterns",
+  title: "Pipes & Cisterns",
+  description:
+    "Master inlet and outlet rates, combined pipes, leaks, alternate operation and multi-stage tank problems.",
+  module: pipesCisternsModule,
   },
 ];
 
