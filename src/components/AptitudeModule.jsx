@@ -18,6 +18,7 @@ import { percentageModule } from "../data/percentages";
 import { profitLossModule } from "../data/profitLoss";
 import { simpleInterestModule } from "../data/simpleInterest";
 import { ratioProportionModule } from "../data/ratioProportion";
+import { timeWorkModule } from "../data/timeWork";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -50,6 +51,13 @@ const CHAPTERS = [
   description:
     "Build confidence with ratios, proportions, variation, partnership and multi-step TCS NQT-style problems.",
   module: ratioProportionModule,
+  },
+  {
+  id: "time-work",
+  title: "Time & Work",
+  description:
+    "Master work rates, combined efficiency, workers and days, wages, alternate-day work and pipes and cisterns.",
+  module: timeWorkModule,
   },
 ];
 
