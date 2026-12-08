@@ -22,30 +22,34 @@ export default function useProgress(initialTasks) {
       if (!task) return current;
 
       const isCompleting = !task.done;
-      const alreadyClaimed = (current.claimedTaskIds || []).includes(id);
 
       return {
         ...current,
 
         tasks: current.tasks.map(item =>
           item.id === id
-            ? { ...item, done: !item.done }
+            ? { ...item, done: isCompleting }
             : item
         ),
 
-        xp:
-          isCompleting && !alreadyClaimed
-            ? current.xp + 15
-            : current.xp,
+        xp: Math.max(
+          0,
+          (current.xp || 0) + (isCompleting ? 15 : -15)
+        ),
 
-        claimedTaskIds:
-          isCompleting && !alreadyClaimed
-            ? [...(current.claimedTaskIds || []), id]
-            : current.claimedTaskIds,
+        claimedTaskIds: isCompleting
+          ? [
+              ...(current.claimedTaskIds || []).filter(
+                claimedId => claimedId !== id
+              ),
+              id,
+            ]
+          : (current.claimedTaskIds || []).filter(
+              claimedId => claimedId !== id
+            ),
       };
     });
   }
-
   function completeFocusSession(seconds) {
     setProgress(current => {
       const today = getToday();
