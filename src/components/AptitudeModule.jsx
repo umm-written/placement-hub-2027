@@ -20,6 +20,7 @@ import { simpleInterestModule } from "../data/simpleInterest";
 import { ratioProportionModule } from "../data/ratioProportion";
 import { timeWorkModule } from "../data/timeWork";
 import { timeSpeedDistanceModule } from "../data/timeSpeedDistance";
+import { averagesModule } from "../data/averages";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -66,6 +67,13 @@ const CHAPTERS = [
   description:
     "Master speed calculations, average speed, relative motion, trains, boats, streams and circular tracks.",
   module: timeSpeedDistanceModule,
+  },
+  {
+  id: "averages",
+  title: "Averages",
+  description:
+    "Master arithmetic mean, combined averages, missing values, replacement, weighted averages and age-based problems.",
+  module: averagesModule,
   },
 ];
 
