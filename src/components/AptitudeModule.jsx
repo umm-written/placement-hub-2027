@@ -21,6 +21,7 @@ import { ratioProportionModule } from "../data/ratioProportion";
 import { timeWorkModule } from "../data/timeWork";
 import { timeSpeedDistanceModule } from "../data/timeSpeedDistance";
 import { averagesModule } from "../data/averages";
+import { mixturesAlligationModule } from "../data/mixturesAlligation";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -74,6 +75,13 @@ const CHAPTERS = [
   description:
     "Master arithmetic mean, combined averages, missing values, replacement, weighted averages and age-based problems.",
   module: averagesModule,
+  },
+  {
+  id: "mixtures-alligation",
+  title: "Mixtures & Alligation",
+  description:
+    "Master mixture ratios, concentrations, alligation, dilution, replacement and weighted price problems.",
+  module: mixturesAlligationModule,
   },
 ];
 
