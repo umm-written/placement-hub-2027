@@ -19,6 +19,7 @@ import { profitLossModule } from "../data/profitLoss";
 import { simpleInterestModule } from "../data/simpleInterest";
 import { ratioProportionModule } from "../data/ratioProportion";
 import { timeWorkModule } from "../data/timeWork";
+import { timeSpeedDistanceModule } from "../data/timeSpeedDistance";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -58,6 +59,13 @@ const CHAPTERS = [
   description:
     "Master work rates, combined efficiency, workers and days, wages, alternate-day work and pipes and cisterns.",
   module: timeWorkModule,
+  },
+  {
+  id: "time-speed-distance",
+  title: "Time, Speed & Distance",
+  description:
+    "Master speed calculations, average speed, relative motion, trains, boats, streams and circular tracks.",
+  module: timeSpeedDistanceModule,
   },
 ];
 
