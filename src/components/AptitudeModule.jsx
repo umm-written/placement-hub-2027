@@ -17,6 +17,7 @@ import {
 import { percentageModule } from "../data/percentages";
 import { profitLossModule } from "../data/profitLoss";
 import { simpleInterestModule } from "../data/simpleInterest";
+import { ratioProportionModule } from "../data/ratioProportion";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -42,6 +43,13 @@ const CHAPTERS = [
   description:
     "Master simple interest, compound interest, compounding frequency and financial applications.",
   module: simpleInterestModule,
+  },
+  {
+  id: "ratio-proportion",
+  title: "Ratio & Proportion",
+  description:
+    "Build confidence with ratios, proportions, variation, partnership and multi-step TCS NQT-style problems.",
+  module: ratioProportionModule,
   },
 ];
 
