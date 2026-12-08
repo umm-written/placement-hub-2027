@@ -20,6 +20,7 @@ export function loadProgress(initialTasks) {
     }
 
     const data = JSON.parse(saved);
+    const needsXpMigration = data.xpMigrationV2 !== true;
 
     // New day: reset daily progress, preserve lifetime progress.
     if (data.date !== getToday()) {
@@ -27,6 +28,8 @@ export function loadProgress(initialTasks) {
         ...data,
         date: getToday(),
         todaySeconds: 0,
+        xp: needsXpMigration ? 0 : (data.xp || 0),
+        xpMigrationV2: true,
         tasks: initialTasks.map(task => ({
           ...task,
           done: false,
@@ -40,7 +43,8 @@ export function loadProgress(initialTasks) {
       ...data,
       todaySeconds: data.todaySeconds || 0,
       totalSeconds: data.totalSeconds || 0,
-      xp: data.xp || 0,
+      xp: needsXpMigration ? 0 : (data.xp || 0),
+      xpMigrationV2: true,
       completedDates: data.completedDates || [],
       claimedTaskIds: data.claimedTaskIds || [],
     };
@@ -71,6 +75,7 @@ function createInitialProgress(initialTasks) {
     todaySeconds: 0,
     totalSeconds: 0,
     xp: 0,
+    xpMigrationV2: true,
     completedDates: [],
     claimedTaskIds: [],
   };
