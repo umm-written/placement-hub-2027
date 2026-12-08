@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import StudyTimer from "./components/StudyTimer";
+import AptitudeModule from "./components/AptitudeModule";
 import useProgress from "./hooks/useProgress";
 
 const navigation = [
@@ -554,6 +555,8 @@ export default function App() {
               streak={streak}
               onSessionComplete={completeFocusSession}
             />
+          ) : active === "Aptitude" ? (
+            <AptitudeModule onBack={() => setActive("Dashboard")} />
           ) : (
             <PlaceholderPage name={active} />
           )}
