@@ -16,6 +16,7 @@ import {
 
 import { percentageModule } from "../data/percentages";
 import { profitLossModule } from "../data/profitLoss";
+import { simpleInterestModule } from "../data/simpleInterest";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -34,6 +35,13 @@ const CHAPTERS = [
     description:
       "Learn cost price, selling price, profit, loss and multi-step problems.",
     module: profitLossModule,
+  },
+  {
+  id: "simple-interest",
+  title: "Simple Interest & Compound Interest",
+  description:
+    "Master simple interest, compound interest, compounding frequency and financial applications.",
+  module: simpleInterestModule,
   },
 ];
 
