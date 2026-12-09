@@ -1,4 +1,3 @@
-
 const STORAGE_KEY = "placement-hub-progress-v1";
 
 export function getToday() {
@@ -11,46 +10,123 @@ export function getToday() {
   return `${year}-${month}-${day}`;
 }
 
-export function loadProgress(initialTasks) {
+function formatDuration(minutes) {
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    return "0 min";
+  }
+
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+
+  return remainingMinutes > 0
+    ? `${hours}h ${remainingMinutes}m`
+    : `${hours}h`;
+}
+
+// Converts older task records into the new task structure.
+function migrateTask(task, fallbackDate) {
+  const estimatedMinutes =
+    Number(task.estimatedMinutes) ||
+    Number.parseInt(task.time, 10) ||
+    0;
+
+  return {
+    ...task,
+    id: task.id ?? crypto.randomUUID(),
+    title: task.title || "Untitled task",
+    category: task.category || "Other",
+    description: task.description || "",
+    estimatedMinutes,
+    actualMinutes: Number(task.actualMinutes) || 0,
+    date: task.date || fallbackDate,
+    done: Boolean(task.done),
+    createdAt: task.createdAt || new Date().toISOString(),
+    completedAt: task.completedAt || null,
+    time: formatDuration(estimatedMinutes),
+  };
+}
+
+function createInitialProgress() {
+  return {
+    date: getToday(),
+    tasks: [],
+    todaySeconds: 0,
+    totalSeconds: 0,
+    xp: 0,
+    xpMigrationV2: true,
+    completedDates: [],
+    claimedTaskIds: [],
+  };
+}
+
+export function loadProgress() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
 
     if (!saved) {
-      return createInitialProgress(initialTasks);
+      return createInitialProgress();
     }
 
     const data = JSON.parse(saved);
+    const today = getToday();
+
     const needsXpMigration = data.xpMigrationV2 !== true;
 
-    // New day: reset daily progress, preserve lifetime progress.
-    if (data.date !== getToday()) {
-      return {
-        ...data,
-        date: getToday(),
-        todaySeconds: 0,
-        xp: needsXpMigration ? 0 : (data.xp || 0),
-        xpMigrationV2: true,
-        tasks: initialTasks.map(task => ({
+    const previousDate = data.date || today;
+
+    // Migrate existing tasks without losing their progress.
+    const tasks = (Array.isArray(data.tasks) ? data.tasks : [])
+      .map(task => migrateTask(task, previousDate));
+
+    // Automatically carry unfinished tasks forward.
+    // Completed tasks retain their original dates as history.
+    const updatedTasks = tasks.map(task => {
+      if (!task.done && task.date < today) {
+        return {
           ...task,
-          done: false,
-        })),
-        claimedTaskIds: [],
-      };
-    }
+          date: today,
+        };
+      }
+
+      return task;
+    });
+
+    const isNewDay = previousDate !== today;
 
     return {
-      ...createInitialProgress(initialTasks),
+      ...createInitialProgress(),
       ...data,
-      todaySeconds: data.todaySeconds || 0,
-      totalSeconds: data.totalSeconds || 0,
-      xp: needsXpMigration ? 0 : (data.xp || 0),
+
+      date: today,
+      tasks: updatedTasks,
+
+      todaySeconds: isNewDay
+        ? 0
+        : Number(data.todaySeconds) || 0,
+
+      totalSeconds: Number(data.totalSeconds) || 0,
+
+      xp: needsXpMigration
+        ? 0
+        : Number(data.xp) || 0,
+
       xpMigrationV2: true,
-      completedDates: data.completedDates || [],
-      claimedTaskIds: data.claimedTaskIds || [],
+
+      completedDates: Array.isArray(data.completedDates)
+        ? data.completedDates
+        : [],
+
+      claimedTaskIds: Array.isArray(data.claimedTaskIds)
+        ? data.claimedTaskIds
+        : [],
     };
   } catch (error) {
     console.error("Could not load progress:", error);
-    return createInitialProgress(initialTasks);
+    return createInitialProgress();
   }
 }
 
@@ -65,18 +141,4 @@ export function saveProgress(progress) {
   }
 }
 
-function createInitialProgress(initialTasks) {
-  return {
-    date: getToday(),
-    tasks: initialTasks.map(task => ({
-      ...task,
-      done: false,
-    })),
-    todaySeconds: 0,
-    totalSeconds: 0,
-    xp: 0,
-    xpMigrationV2: true,
-    completedDates: [],
-    claimedTaskIds: [],
-  };
-}
+export { formatDuration };

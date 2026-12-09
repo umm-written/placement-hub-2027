@@ -1,86 +1,247 @@
-
 import { useEffect, useState } from "react";
+
 import {
   getToday,
   loadProgress,
   saveProgress,
+  formatDuration,
 } from "../utils/storage";
 
-export default function useProgress(initialTasks) {
+function generateTaskId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `task-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 9)}`;
+}
+
+export default function useProgress() {
   const [progress, setProgress] = useState(() =>
-    loadProgress(initialTasks)
+    loadProgress()
   );
 
+  // Persist changes automatically.
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
 
+  // Add a manually created task.
+  function addTask({
+    title,
+    category,
+    description = "",
+    estimatedMinutes,
+    date = getToday(),
+  }) {
+    const duration = Number(estimatedMinutes);
+
+    if (
+      !title?.trim() ||
+      !category ||
+      !Number.isFinite(duration) ||
+      duration <= 0
+    ) {
+      return false;
+    }
+
+    const task = {
+      id: generateTaskId(),
+      title: title.trim(),
+      category,
+      description: description.trim(),
+      estimatedMinutes: duration,
+      actualMinutes: 0,
+      date,
+      done: false,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+      time: formatDuration(duration),
+    };
+
+    setProgress(current => ({
+      ...current,
+      tasks: [...current.tasks, task],
+    }));
+
+    return true;
+  }
+
+  // Edit an existing task.
+  function updateTask(id, updates) {
+    setProgress(current => ({
+      ...current,
+
+      tasks: current.tasks.map(task => {
+        if (task.id !== id) {
+          return task;
+        }
+
+        const updated = {
+          ...task,
+          ...updates,
+        };
+
+        if (updates.title !== undefined) {
+          updated.title = updates.title.trim();
+        }
+
+        if (updates.description !== undefined) {
+          updated.description = updates.description.trim();
+        }
+
+        if (updates.estimatedMinutes !== undefined) {
+          updated.estimatedMinutes = Number(
+            updates.estimatedMinutes
+          );
+
+          updated.time = formatDuration(
+            updated.estimatedMinutes
+          );
+        }
+
+        return updated;
+      }),
+    }));
+  }
+
+  // Delete a task.
+  function deleteTask(id) {
+    setProgress(current => ({
+      ...current,
+
+      tasks: current.tasks.filter(
+        task => task.id !== id
+      ),
+    }));
+  }
+
+  // Complete or uncomplete a task.
   function toggleTask(id) {
     setProgress(current => {
-      const task = current.tasks.find(item => item.id === id);
+      const task = current.tasks.find(
+        item => item.id === id
+      );
 
-      if (!task) return current;
+      if (!task) {
+        return current;
+      }
 
       const isCompleting = !task.done;
+
+      const claimedIds = current.claimedTaskIds || [];
+      const alreadyClaimed = claimedIds.includes(id);
+
+      let updatedClaimedIds = claimedIds;
+      let updatedXp = current.xp || 0;
+
+      if (isCompleting && !alreadyClaimed) {
+        updatedXp += 15;
+        updatedClaimedIds = [...claimedIds, id];
+      }
+
+      if (!isCompleting && alreadyClaimed) {
+        updatedXp = Math.max(0, updatedXp - 15);
+
+        updatedClaimedIds = claimedIds.filter(
+          claimedId => claimedId !== id
+        );
+      }
 
       return {
         ...current,
 
         tasks: current.tasks.map(item =>
           item.id === id
-            ? { ...item, done: isCompleting }
+            ? {
+                ...item,
+                done: isCompleting,
+                completedAt: isCompleting
+                  ? new Date().toISOString()
+                  : null,
+              }
             : item
         ),
 
-        xp: Math.max(
-          0,
-          (current.xp || 0) + (isCompleting ? 15 : -15)
-        ),
-
-        claimedTaskIds: isCompleting
-          ? [
-              ...(current.claimedTaskIds || []).filter(
-                claimedId => claimedId !== id
-              ),
-              id,
-            ]
-          : (current.claimedTaskIds || []).filter(
-              claimedId => claimedId !== id
-            ),
+        xp: updatedXp,
+        claimedTaskIds: updatedClaimedIds,
       };
     });
   }
+
+  // Add actual study time to a task.
+  function addTaskStudyTime(id, seconds) {
+    const minutes = Number(seconds) / 60;
+
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      return;
+    }
+
+    setProgress(current => ({
+      ...current,
+
+      tasks: current.tasks.map(task =>
+        task.id === id
+          ? {
+              ...task,
+              actualMinutes:
+                (Number(task.actualMinutes) || 0) + minutes,
+            }
+          : task
+      ),
+    }));
+  }
+
+  // Record a completed focus session.
   function completeFocusSession(seconds) {
+    const duration = Number(seconds);
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return;
+    }
+
     setProgress(current => {
       const today = getToday();
 
       return {
         ...current,
 
-        // Lifetime focused study time
-        totalSeconds: (current.totalSeconds || 0) + seconds,
+        totalSeconds:
+          (current.totalSeconds || 0) + duration,
 
-        // Today's focused study time
-        todaySeconds: (current.todaySeconds || 0) + seconds,
+        todaySeconds:
+          (current.date === today
+            ? current.todaySeconds || 0
+            : 0) + duration,
 
-        // Reward for completing a focus session
         xp: (current.xp || 0) + 25,
 
-        // Record the date for streak calculation
-        completedDates: (current.completedDates || []).includes(today)
+        completedDates: (
+          current.completedDates || []
+        ).includes(today)
           ? current.completedDates
           : [...(current.completedDates || []), today],
+
+        date: today,
       };
     });
   }
 
+  // Only today's tasks appear on the Dashboard.
+  const todayTasks = progress.tasks.filter(
+    task => task.date === getToday()
+  );
+
   const totalSeconds = progress.totalSeconds || 0;
-  const todaySeconds = progress.todaySeconds || 0;
+  const todaySeconds = progress.date === getToday()
+    ? progress.todaySeconds || 0
+    : 0;
 
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
 
-  // ₹10 for every completed hour of lifetime focused study
+  // ₹10 for every completed hour of lifetime focus time.
   const wallet = hours * 10;
 
   function calculateStreak() {
@@ -89,8 +250,6 @@ export default function useProgress(initialTasks) {
 
     const cursor = new Date(`${today}T12:00:00`);
 
-    // If no session has been completed today,
-    // continue counting from yesterday.
     if (!dates.has(today)) {
       cursor.setDate(cursor.getDate() - 1);
     }
@@ -104,7 +263,9 @@ export default function useProgress(initialTasks) {
 
       const date = `${year}-${month}-${day}`;
 
-      if (!dates.has(date)) break;
+      if (!dates.has(date)) {
+        break;
+      }
 
       streak++;
       cursor.setDate(cursor.getDate() - 1);
@@ -114,19 +275,26 @@ export default function useProgress(initialTasks) {
   }
 
   return {
-    tasks: progress.tasks,
+    // Today's tasks for the existing Dashboard.
+    tasks: todayTasks,
+
+    // All tasks, including completed historical tasks.
+    allTasks: progress.tasks,
 
     totalSeconds,
     todaySeconds,
-
     hours,
     minutes,
-
     wallet,
+
     xp: progress.xp || 0,
     streak: calculateStreak(),
 
+    addTask,
+    updateTask,
+    deleteTask,
     toggleTask,
+    addTaskStudyTime,
     completeFocusSession,
   };
 }
