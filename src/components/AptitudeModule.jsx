@@ -31,6 +31,7 @@ import { basicAlgebraModule } from "../data/basicAlgebra";
 import { agesModule } from "../data/ages";
 import { permutationCombinationModule } from "../data/permutationCombination";
 import { probabilityModule } from "../data/probability";
+import { partnershipModule } from "../data/partnership";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -154,6 +155,13 @@ const CHAPTERS = [
   description:
     "Master probability rules, sample spaces, dice, coins, cards and conditional events.",
   module: probabilityModule,
+  },
+  {
+  id: "partnership",
+  title: "Partnership",
+  description:
+    "Solve investment, capital-time, profit-sharing and changing-partner problems.",
+  module: partnershipModule,
   },
 ];
 
