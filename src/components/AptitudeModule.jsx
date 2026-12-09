@@ -28,6 +28,7 @@ import { boatsStreamsModule } from "../data/boatsStreams";
 import { numberSystemModule } from "../data/numberSystem";
 import { hcfLcmModule } from "../data/hcfLcm";
 import { basicAlgebraModule } from "../data/basicAlgebra";
+import { agesModule } from "../data/ages";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -130,6 +131,13 @@ const CHAPTERS = [
   description:
     "Master algebraic expressions, equations, identities, factorisation, exponents and applications.",
   module: basicAlgebraModule,
+  },
+  {
+  id: "ages",
+  title: "Ages",
+  description:
+    "Solve present, past and future age problems using ratios, averages and equations.",
+  module: agesModule,
   },
 ];
 
