@@ -26,6 +26,7 @@ import { pipesCisternsModule } from "../data/pipesCisterns";
 import { trainsModule } from "../data/trains";
 import { boatsStreamsModule } from "../data/boatsStreams";
 import { numberSystemModule } from "../data/numberSystem";
+import { hcfLcmModule } from "../data/hcfLcm";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -114,6 +115,13 @@ const CHAPTERS = [
   description:
     "Master number types, divisibility, factors, remainders, unit digits and prime factorisation.",
   module: numberSystemModule,
+  },
+  {
+  id: "hcf-lcm",
+  title: "HCF & LCM",
+  description:
+    "Master HCF, LCM, prime factorisation, divisibility and application-based problems.",
+  module: hcfLcmModule,
   },
 ];
 
