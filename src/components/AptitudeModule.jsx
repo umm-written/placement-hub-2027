@@ -24,6 +24,7 @@ import { averagesModule } from "../data/averages";
 import { mixturesAlligationModule } from "../data/mixturesAlligation";
 import { pipesCisternsModule } from "../data/pipesCisterns";
 import { trainsModule } from "../data/trains";
+import { boatsStreamsModule } from "../data/boatsStreams";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -98,6 +99,13 @@ const CHAPTERS = [
   description:
     "Master train speed, pole and platform crossings, relative motion and two-train problems.",
   module: trainsModule,
+  },
+  {
+  id: "boats-streams",
+  title: "Boats & Streams",
+  description:
+    "Master upstream and downstream speed, boat and stream calculations, floating objects and round-trip problems.",
+  module: boatsStreamsModule,
   },
 ];
 
