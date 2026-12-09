@@ -28,6 +28,7 @@ import {
 import StudyTimer from "./components/StudyTimer";
 import AptitudeModule from "./components/AptitudeModule";
 import useProgress from "./hooks/useProgress";
+import DailyPlan from "./components/DailyPlan";
 
 const navigation = [
   { name: "Dashboard", icon: LayoutDashboard },
@@ -499,11 +500,15 @@ export default function App() {
 
   const {
     tasks,
+    allTasks,
     totalSeconds,
     todaySeconds,
     wallet,
     xp,
     streak,
+    addTask,
+    updateTask,
+    deleteTask,
     toggleTask,
     completeFocusSession,
   } = useProgress(initialTasks);
@@ -554,6 +559,14 @@ export default function App() {
               xp={xp}
               streak={streak}
               onSessionComplete={completeFocusSession}
+            />
+          ) : active === "Daily Plan" ? (
+            <DailyPlan
+            tasks={allTasks}
+            addTask={addTask}
+            updateTask={updateTask}
+            deleteTask={deleteTask}
+            toggleTask={toggleTask} 
             />
           ) : active === "Aptitude" ? (
             <AptitudeModule onBack={() => setActive("Dashboard")} />
