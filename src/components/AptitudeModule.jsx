@@ -30,6 +30,7 @@ import { hcfLcmModule } from "../data/hcfLcm";
 import { basicAlgebraModule } from "../data/basicAlgebra";
 import { agesModule } from "../data/ages";
 import { permutationCombinationModule } from "../data/permutationCombination";
+import { probabilityModule } from "../data/probability";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -146,6 +147,13 @@ const CHAPTERS = [
   description:
     "Master counting principles, arrangements, selections, circular permutations and restricted counting.",
   module: permutationCombinationModule,
+  },
+  {
+  id: "probability",
+  title: "Probability",
+  description:
+    "Master probability rules, sample spaces, dice, coins, cards and conditional events.",
+  module: probabilityModule,
   },
 ];
 
