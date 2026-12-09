@@ -25,6 +25,7 @@ import { mixturesAlligationModule } from "../data/mixturesAlligation";
 import { pipesCisternsModule } from "../data/pipesCisterns";
 import { trainsModule } from "../data/trains";
 import { boatsStreamsModule } from "../data/boatsStreams";
+import { numberSystemModule } from "../data/numberSystem";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -106,6 +107,13 @@ const CHAPTERS = [
   description:
     "Master upstream and downstream speed, boat and stream calculations, floating objects and round-trip problems.",
   module: boatsStreamsModule,
+  },
+  {
+  id: "number-system",
+  title: "Number System",
+  description:
+    "Master number types, divisibility, factors, remainders, unit digits and prime factorisation.",
+  module: numberSystemModule,
   },
 ];
 
