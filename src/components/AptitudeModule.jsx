@@ -27,6 +27,7 @@ import { trainsModule } from "../data/trains";
 import { boatsStreamsModule } from "../data/boatsStreams";
 import { numberSystemModule } from "../data/numberSystem";
 import { hcfLcmModule } from "../data/hcfLcm";
+import { basicAlgebraModule } from "../data/basicAlgebra";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -122,6 +123,13 @@ const CHAPTERS = [
   description:
     "Master HCF, LCM, prime factorisation, divisibility and application-based problems.",
   module: hcfLcmModule,
+  },
+  {
+  id: "basic-algebra",
+  title: "Basic Algebra",
+  description:
+    "Master algebraic expressions, equations, identities, factorisation, exponents and applications.",
+  module: basicAlgebraModule,
   },
 ];
 
