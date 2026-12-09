@@ -29,6 +29,7 @@ import { numberSystemModule } from "../data/numberSystem";
 import { hcfLcmModule } from "../data/hcfLcm";
 import { basicAlgebraModule } from "../data/basicAlgebra";
 import { agesModule } from "../data/ages";
+import { permutationCombinationModule } from "../data/permutationCombination";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
@@ -138,6 +139,13 @@ const CHAPTERS = [
   description:
     "Solve present, past and future age problems using ratios, averages and equations.",
   module: agesModule,
+  },
+  {
+  id: "permutation-combination",
+  title: "Permutation & Combination",
+  description:
+    "Master counting principles, arrangements, selections, circular permutations and restricted counting.",
+  module: permutationCombinationModule,
   },
 ];
 
