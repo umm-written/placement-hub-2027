@@ -40,37 +40,6 @@ const navigation = [
   { name: "Rewards", icon: Trophy },
 ];
 
-const initialTasks = [
-  {
-    id: 1,
-    title: "Percentages – Fundamentals",
-    category: "Quantitative Aptitude",
-    time: "25 min",
-    color: "blue",
-  },
-  {
-    id: 2,
-    title: "Python – Variables & Data Types",
-    category: "Python",
-    time: "30 min",
-    color: "purple",
-  },
-  {
-    id: 3,
-    title: "Basic Coding – 3 Problems",
-    category: "Problem Solving",
-    time: "25 min",
-    color: "green",
-  },
-  {
-    id: 4,
-    title: "Compiler Design – Introduction",
-    category: "Semester",
-    time: "20 min",
-    color: "orange",
-  },
-];
-
 function Sidebar({ active, setActive, open, setOpen }) {
   return (
     <>
@@ -439,8 +408,10 @@ function Dashboard({
               </div>
 
               <p className="mt-4 text-sm font-semibold text-slate-700">
-                {completed === tasks.length
-                  ? "Amazing work! 🎉"
+                {tasks.length === 0
+                  ? "Ready when you are!"
+                  : completed === tasks.length
+                  ? "Amazing work!"
                   : "You've got this!"}
               </p>
 
@@ -511,7 +482,7 @@ export default function App() {
     deleteTask,
     toggleTask,
     completeFocusSession,
-  } = useProgress(initialTasks);
+  } = useProgress();
 
   return (
     <div className="min-h-screen bg-[#f8f8fc]">
