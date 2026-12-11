@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -29,6 +29,7 @@ import StudyTimer from "./components/StudyTimer";
 import AptitudeModule from "./components/AptitudeModule";
 import useProgress from "./hooks/useProgress";
 import DailyPlan from "./components/DailyPlan";
+import PythonCodingModule from "./components/PythonCodingModule";
 
 const navigation = [
   { name: "Dashboard", icon: LayoutDashboard },
@@ -466,7 +467,17 @@ function PlaceholderPage({ name }) {
 }
 
 export default function App() {
-  const [active, setActive] = useState("Dashboard");
+  const [active, setActive] = useState(() => {
+  const savedSection = localStorage.getItem(
+    "placement-hub-active-section-v1"
+  );
+
+  return navigation.some(
+    (item) => item.name === savedSection
+  )
+    ? savedSection
+    : "Dashboard";
+});
   const [menuOpen, setMenuOpen] = useState(false);
 
   const {
@@ -484,6 +495,12 @@ export default function App() {
     completeFocusSession,
   } = useProgress();
 
+  useEffect(() => {
+  localStorage.setItem(
+    "placement-hub-active-section-v1",
+    active
+  );
+}, [active]);
   return (
     <div className="min-h-screen bg-[#f8f8fc]">
       <Sidebar
@@ -533,14 +550,16 @@ export default function App() {
             />
           ) : active === "Daily Plan" ? (
             <DailyPlan
-            tasks={allTasks}
-            addTask={addTask}
-            updateTask={updateTask}
-            deleteTask={deleteTask}
-            toggleTask={toggleTask} 
+              tasks={allTasks}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              toggleTask={toggleTask} 
             />
           ) : active === "Aptitude" ? (
             <AptitudeModule onBack={() => setActive("Dashboard")} />
+          ) : active === "Python & Coding" ? (
+            <PythonCodingModule onBack={() => setActive("Dashboard")} />
           ) : (
             <PlaceholderPage name={active} />
           )}
