@@ -1,3 +1,4 @@
+
 const STORAGE_KEY = "placement-hub-progress-v1";
 
 export function getToday() {
@@ -10,7 +11,7 @@ export function getToday() {
   return `${year}-${month}-${day}`;
 }
 
-function formatDuration(minutes) {
+export function formatDuration(minutes) {
   if (!Number.isFinite(minutes) || minutes <= 0) {
     return "0 min";
   }
@@ -27,7 +28,20 @@ function formatDuration(minutes) {
     : `${hours}h`;
 }
 
-// Converts older task records into the new task structure.
+function generateTaskId() {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+
+  return `task-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 9)}`;
+}
+
+// Converts older task records into the current structure.
 function migrateTask(task, fallbackDate) {
   const estimatedMinutes =
     Number(task.estimatedMinutes) ||
@@ -36,7 +50,7 @@ function migrateTask(task, fallbackDate) {
 
   return {
     ...task,
-    id: task.id ?? crypto.randomUUID(),
+    id: task.id ?? generateTaskId(),
     title: task.title || "Untitled task",
     category: task.category || "Other",
     description: task.description || "",
@@ -63,6 +77,43 @@ function createInitialProgress() {
   };
 }
 
+/**
+ * Moves unfinished past tasks to today.
+ *
+ * Completed tasks keep their original dates.
+ * Future tasks are left untouched.
+ * Running this repeatedly on the same date is safe.
+ */
+export function carryForwardTasks(tasks, today = getToday()) {
+  return tasks.map(task => {
+    if (!task.done && task.date < today) {
+      return {
+        ...task,
+        date: today,
+      };
+    }
+
+    return task;
+  });
+}
+
+/**
+ * Updates daily progress when the calendar date changes.
+ * Lifetime statistics and completed task history are preserved.
+ */
+export function refreshProgressDate(progress, today = getToday()) {
+  if (progress.date === today) {
+    return progress;
+  }
+
+  return {
+    ...progress,
+    date: today,
+    todaySeconds: 0,
+    tasks: carryForwardTasks(progress.tasks || [], today),
+  };
+}
+
 export function loadProgress() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -75,38 +126,18 @@ export function loadProgress() {
     const today = getToday();
 
     const needsXpMigration = data.xpMigrationV2 !== true;
-
     const previousDate = data.date || today;
 
-    // Migrate existing tasks without losing their progress.
-    const tasks = (Array.isArray(data.tasks) ? data.tasks : [])
-      .map(task => migrateTask(task, previousDate));
+    // Migrate older task records.
+    const tasks = (
+      Array.isArray(data.tasks) ? data.tasks : []
+    ).map(task => migrateTask(task, previousDate));
 
-    // Automatically carry unfinished tasks forward.
-    // Completed tasks retain their original dates as history.
-    const updatedTasks = tasks.map(task => {
-      if (!task.done && task.date < today) {
-        return {
-          ...task,
-          date: today,
-        };
-      }
-
-      return task;
-    });
-
-    const isNewDay = previousDate !== today;
-
-    return {
+    const progress = {
       ...createInitialProgress(),
       ...data,
 
-      date: today,
-      tasks: updatedTasks,
-
-      todaySeconds: isNewDay
-        ? 0
-        : Number(data.todaySeconds) || 0,
+      tasks,
 
       totalSeconds: Number(data.totalSeconds) || 0,
 
@@ -124,6 +155,9 @@ export function loadProgress() {
         ? data.claimedTaskIds
         : [],
     };
+
+    // Handle one or multiple missed calendar days.
+    return refreshProgressDate(progress, today);
   } catch (error) {
     console.error("Could not load progress:", error);
     return createInitialProgress();
@@ -140,5 +174,3 @@ export function saveProgress(progress) {
     console.error("Could not save progress:", error);
   }
 }
-
-export { formatDuration };

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -5,10 +6,14 @@ import {
   loadProgress,
   saveProgress,
   formatDuration,
+  refreshProgressDate,
 } from "../utils/storage";
 
 function generateTaskId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+  if (
+    typeof crypto !== "undefined" &&
+    crypto.randomUUID
+  ) {
     return crypto.randomUUID();
   }
 
@@ -22,10 +27,44 @@ export default function useProgress() {
     loadProgress()
   );
 
-  // Persist changes automatically.
+  // Persist progress whenever it changes.
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  // Detect a new calendar day, including when the app
+  // remains open across midnight.
+  useEffect(() => {
+    function checkDate() {
+      setProgress(current =>
+        refreshProgressDate(current)
+      );
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        checkDate();
+      }
+    }
+
+    window.addEventListener("focus", checkDate);
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    // Also check periodically while the app stays open.
+    const intervalId = setInterval(checkDate, 60 * 1000);
+
+    return () => {
+      window.removeEventListener("focus", checkDate);
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+      clearInterval(intervalId);
+    };
+  }, []);
 
   // Add a manually created task.
   function addTask({
@@ -114,27 +153,33 @@ export default function useProgress() {
       tasks: current.tasks.filter(
         task => task.id !== id
       ),
+
+      claimedTaskIds: (
+        current.claimedTaskIds || []
+      ).filter(claimedId => claimedId !== id),
     }));
   }
 
   // Complete or uncomplete a task.
   function toggleTask(id) {
     setProgress(current => {
-      const task = current.tasks.find(
+      const refreshed = refreshProgressDate(current);
+
+      const task = refreshed.tasks.find(
         item => item.id === id
       );
 
       if (!task) {
-        return current;
+        return refreshed;
       }
 
       const isCompleting = !task.done;
 
-      const claimedIds = current.claimedTaskIds || [];
+      const claimedIds = refreshed.claimedTaskIds || [];
       const alreadyClaimed = claimedIds.includes(id);
 
       let updatedClaimedIds = claimedIds;
-      let updatedXp = current.xp || 0;
+      let updatedXp = refreshed.xp || 0;
 
       if (isCompleting && !alreadyClaimed) {
         updatedXp += 15;
@@ -150,9 +195,9 @@ export default function useProgress() {
       }
 
       return {
-        ...current,
+        ...refreshed,
 
-        tasks: current.tasks.map(item =>
+        tasks: refreshed.tasks.map(item =>
           item.id === id
             ? {
                 ...item,
@@ -172,25 +217,31 @@ export default function useProgress() {
 
   // Add actual study time to a task.
   function addTaskStudyTime(id, seconds) {
-    const minutes = Number(seconds) / 60;
+    const duration = Number(seconds);
 
-    if (!Number.isFinite(minutes) || minutes <= 0) {
+    if (!Number.isFinite(duration) || duration <= 0) {
       return;
     }
 
-    setProgress(current => ({
-      ...current,
+    const minutes = duration / 60;
 
-      tasks: current.tasks.map(task =>
-        task.id === id
-          ? {
-              ...task,
-              actualMinutes:
-                (Number(task.actualMinutes) || 0) + minutes,
-            }
-          : task
-      ),
-    }));
+    setProgress(current => {
+      const refreshed = refreshProgressDate(current);
+
+      return {
+        ...refreshed,
+
+        tasks: refreshed.tasks.map(task =>
+          task.id === id
+            ? {
+                ...task,
+                actualMinutes:
+                  (Number(task.actualMinutes) || 0) + minutes,
+              }
+            : task
+        ),
+      };
+    });
   }
 
   // Record a completed focus session.
@@ -203,27 +254,24 @@ export default function useProgress() {
 
     setProgress(current => {
       const today = getToday();
+      const refreshed = refreshProgressDate(current, today);
 
       return {
-        ...current,
+        ...refreshed,
 
         totalSeconds:
-          (current.totalSeconds || 0) + duration,
+          (refreshed.totalSeconds || 0) + duration,
 
         todaySeconds:
-          (current.date === today
-            ? current.todaySeconds || 0
-            : 0) + duration,
+          (refreshed.todaySeconds || 0) + duration,
 
-        xp: (current.xp || 0) + 25,
+        xp: (refreshed.xp || 0) + 25,
 
         completedDates: (
-          current.completedDates || []
+          refreshed.completedDates || []
         ).includes(today)
-          ? current.completedDates
-          : [...(current.completedDates || []), today],
-
-        date: today,
+          ? refreshed.completedDates
+          : [...(refreshed.completedDates || []), today],
       };
     });
   }
@@ -234,6 +282,7 @@ export default function useProgress() {
   );
 
   const totalSeconds = progress.totalSeconds || 0;
+
   const todaySeconds = progress.date === getToday()
     ? progress.todaySeconds || 0
     : 0;
@@ -275,10 +324,7 @@ export default function useProgress() {
   }
 
   return {
-    // Today's tasks for the existing Dashboard.
     tasks: todayTasks,
-
-    // All tasks, including completed historical tasks.
     allTasks: progress.tasks,
 
     totalSeconds,
