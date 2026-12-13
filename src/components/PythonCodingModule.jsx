@@ -4,12 +4,10 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   Circle,
   Clock3,
   Code2,
-  Lightbulb,
   Target,
   Trophy,
   Brain,
@@ -19,6 +17,10 @@ import {
 
 import { pythonLessons } from "../data/pythonLessons";
 import { arraysTopic } from "../data/dsa/arrays";
+import DsaProblemView from "./python-coding/DsaProblemView";
+import PythonLessonView from "./python-coding/PythonLessonView";
+import ComplexityLesson from "./python-coding/ComplexityLesson";
+import DsaTopicView from "./python-coding/DsaTopicView";
 
 const PROGRESS_KEY = "placement-hub-python-progress-v1";
 
@@ -36,23 +38,6 @@ function loadProgress() {
   }
 }
 
-function DifficultyBadge({ difficulty }) {
-  const styles = {
-    Easy: "bg-emerald-50 text-emerald-700",
-    Medium: "bg-amber-50 text-amber-700",
-    Hard: "bg-rose-50 text-rose-700",
-  };
-
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[difficulty] || "bg-slate-100 text-slate-600"
-      }`}
-    >
-      {difficulty}
-    </span>
-  );
-}
 
 export default function PythonCodingModule({ onBack }) {
   const [completedLessons, setCompletedLessons] =
@@ -108,10 +93,10 @@ export default function PythonCodingModule({ onBack }) {
 
   const filteredProblems = topic
     ? topic.problems.filter(
-        (item) =>
-          difficultyFilter === "All" ||
-          item.difficulty === difficultyFilter
-      )
+      (item) =>
+        difficultyFilter === "All" ||
+        item.difficulty === difficultyFilter
+    )
     : [];
 
   function toggleLessonComplete(lessonId) {
@@ -177,225 +162,13 @@ export default function PythonCodingModule({ onBack }) {
 
   if (activeSection === "complexity") {
     return (
-      <div className="space-y-6">
-        <button
-          onClick={() => setActiveSection("dsa")}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
-        >
-          <ArrowLeft size={16} />
-          Back to DSA topics
-        </button>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-violet-600">
-            <BookOpen size={17} />
-            DSA FUNDAMENTALS · INTRODUCTION
-          </div>
-
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Time & Space Complexity
-          </h1>
-
-          <p className="mt-3 text-sm leading-7 text-slate-600">
-            Before solving DSA problems, you need to understand how
-            efficiently your code runs. Complexity helps us estimate
-            how an algorithm behaves as the input size grows.
-          </p>
-
-          <div className="mt-7 space-y-7">
-            <section>
-              <h2 className="text-lg font-bold text-slate-900">
-                1. What is Time Complexity?
-              </h2>
-              <p className="mt-2 text-sm leading-7 text-slate-600">
-                Time complexity describes how the number of operations
-                performed by an algorithm grows with the size of its
-                input. We don't measure actual seconds; we study how
-                the work increases as the input gets larger.
-              </p>
-
-              <pre className="mt-3 overflow-x-auto rounded-xl bg-slate-950 p-4 text-sm leading-7 text-emerald-300">
-                <code>{`numbers = [1, 2, 3, 4, 5]
-
-print(numbers[0])`}</code>
-              </pre>
-
-              <p className="mt-2 text-sm text-slate-600">
-                Accessing an element by index takes approximately the
-                same amount of work regardless of the array size.
-                This is <strong>O(1)</strong>.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-bold text-slate-900">
-                2. What is Space Complexity?
-              </h2>
-              <p className="mt-2 text-sm leading-7 text-slate-600">
-                Space complexity describes how much additional memory
-                an algorithm needs as the input grows. This includes
-                variables, data structures and extra storage used
-                during execution.
-              </p>
-
-              <pre className="mt-3 overflow-x-auto rounded-xl bg-slate-950 p-4 text-sm leading-7 text-emerald-300">
-                <code>{`def create_list(n):
-    result = []
-
-    for i in range(n):
-        result.append(i)
-
-    return result`}</code>
-              </pre>
-
-              <p className="mt-2 text-sm text-slate-600">
-                The new list grows with n, so its auxiliary space
-                complexity is <strong>O(n)</strong>.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-bold text-slate-900">
-                3. Understanding Big-O Notation
-              </h2>
-              <p className="mt-2 text-sm leading-7 text-slate-600">
-                Big-O notation describes the upper-bound growth rate
-                of an algorithm. It helps compare algorithms without
-                depending on a particular computer or programming
-                language.
-              </p>
-
-              <div className="mt-4 space-y-3">
-                {[
-                  {
-                    name: "O(1) — Constant",
-                    detail: "The number of operations stays approximately constant.",
-                    example: "Accessing an array element by index."
-                  },
-                  {
-                    name: "O(log n) — Logarithmic",
-                    detail: "The problem size is reduced by a factor at each step.",
-                    example: "Binary search in a sorted array."
-                  },
-                  {
-                    name: "O(n) — Linear",
-                    detail: "The work grows proportionally with input size.",
-                    example: "Traversing an array once."
-                  },
-                  {
-                    name: "O(n log n) — Linearithmic",
-                    detail: "The work grows slightly faster than linear.",
-                    example: "Merge sort."
-                  },
-                  {
-                    name: "O(n²) — Quadratic",
-                    detail: "The work grows roughly with the square of input size.",
-                    example: "Two nested loops over the same array."
-                  }
-                ].map((item) => (
-                  <div
-                    key={item.name}
-                    className="rounded-xl border border-slate-200 p-4"
-                  >
-                    <h3 className="font-bold text-violet-700">
-                      {item.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {item.detail}
-                    </p>
-                    <p className="mt-2 text-xs text-slate-400">
-                      Example: {item.example}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-bold text-slate-900">
-                4. See the difference in Python
-              </h2>
-
-              <p className="mt-2 text-sm leading-7 text-slate-600">
-                Consider these two approaches to finding an element.
-              </p>
-
-              <div className="mt-4">
-                <h3 className="font-semibold text-slate-800">
-                  Approach A — Linear Search: O(n)
-                </h3>
-                <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-4 text-sm leading-7 text-emerald-300">
-                  <code>{`def search(arr, target):
-    for num in arr:
-        if num == target:
-            return True
-    return False`}</code>
-                </pre>
-                <p className="mt-2 text-sm text-slate-600">
-                  In the worst case, every element must be checked.
-                </p>
-              </div>
-
-              <div className="mt-5">
-                <h3 className="font-semibold text-slate-800">
-                  Approach B — Binary Search: O(log n)
-                </h3>
-                <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-4 text-sm leading-7 text-emerald-300">
-                  <code>{`def binary_search(arr, target):
-    left, right = 0, len(arr) - 1
-
-    while left <= right:
-        mid = (left + right) // 2
-
-        if arr[mid] == target:
-            return True
-        elif arr[mid] < target:
-            left = mid + 1
-        else:
-            right = mid - 1
-
-    return False`}</code>
-                </pre>
-                <p className="mt-2 text-sm text-slate-600">
-                  Each step eliminates half the remaining search
-                  space. The array must be sorted for this approach.
-                </p>
-              </div>
-            </section>
-
-            <section className="rounded-xl border border-amber-100 bg-amber-50 p-4">
-              <h2 className="flex items-center gap-2 font-bold text-amber-900">
-                <Lightbulb size={18} />
-                Remember these rules
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm leading-6 text-amber-800">
-                <li>• Ignore constant factors: O(2n) becomes O(n).</li>
-                <li>• Keep the fastest-growing term: O(n² + n) becomes O(n²).</li>
-                <li>• Consecutive loops usually add their complexities.</li>
-                <li>• Nested loops usually multiply their complexities.</li>
-                <li>• Always consider the input size and the assumptions.</li>
-              </ul>
-            </section>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-              <span className="text-xs text-slate-400">
-                Introductory lesson · No completion tracking yet
-              </span>
-
-              <button
-                onClick={() => {
-                  setActiveSection("dsa");
-                  openTopic("arrays");
-                }}
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
-              >
-                Start Arrays
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ComplexityLesson
+        onBack={() => setActiveSection("dsa")}
+        onStartArrays={() => {
+          setActiveSection("dsa");
+          openTopic("arrays");
+        }}
+      />
     );
   }
 
@@ -404,113 +177,19 @@ print(numbers[0])`}</code>
   // --------------------------------
 
   if (lesson) {
-    const isCompleted = completedLessons.includes(
-      lesson.id
-    );
+    const isCompleted = completedLessons.includes(lesson.id);
 
     return (
-      <div className="space-y-6">
-        <button
-          onClick={() => setActiveLesson(null)}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
-        >
-          <ArrowLeft size={16} />
-          Back to Python lessons
-        </button>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-violet-600">
-              PYTHON FUNDAMENTALS · LESSON {lessonIndex + 1}
-            </span>
-
-            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-              <Clock3 size={14} />
-              {lesson.duration}
-            </span>
-          </div>
-
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
-            {lesson.title}
-          </h1>
-
-          <p className="mt-4 text-sm leading-7 text-slate-600">
-            {lesson.content}
-          </p>
-
-          <div className="mt-7">
-            <h3 className="mb-3 flex items-center gap-2 font-bold text-slate-900">
-              <Code2 size={18} className="text-violet-600" />
-              Syntax and example
-            </h3>
-
-            <pre className="overflow-x-auto rounded-xl bg-slate-950 p-5 text-sm leading-7 text-emerald-300">
-              <code>{lesson.syntax}</code>
-            </pre>
-          </div>
-
-          <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4">
-            <h3 className="font-semibold text-blue-900">
-              Understanding the example
-            </h3>
-
-            <p className="mt-2 text-sm leading-6 text-blue-800">
-              {lesson.example}
-            </p>
-          </div>
-
-          <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4">
-            <h3 className="flex items-center gap-2 font-semibold text-amber-900">
-              <Lightbulb size={17} />
-              Learning tip
-            </h3>
-
-            <p className="mt-2 text-sm leading-6 text-amber-800">
-              {lesson.tip}
-            </p>
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-            <button
-              onClick={goToPreviousLesson}
-              disabled={lessonIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowLeft size={16} />
-              Previous
-            </button>
-
-            <button
-              onClick={() =>
-                toggleLessonComplete(lesson.id)
-              }
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-                isCompleted
-                  ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "bg-emerald-600 text-white hover:bg-emerald-700"
-              }`}
-            >
-              <Check size={16} />
-              {isCompleted ? "Completed" : "Mark complete"}
-            </button>
-
-            <button
-              onClick={goToNextLesson}
-              disabled={
-                lessonIndex === pythonLessons.length - 1
-              }
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className="text-center text-xs text-slate-400">
-          Lesson {lessonIndex + 1} of {pythonLessons.length}
-        </div>
-      </div>
+      <PythonLessonView
+        lesson={lesson}
+        lessonIndex={lessonIndex}
+        totalLessons={pythonLessons.length}
+        isCompleted={isCompleted}
+        onBack={() => setActiveLesson(null)}
+        onPrevious={goToPreviousLesson}
+        onNext={goToNextLesson}
+        onToggleComplete={() => toggleLessonComplete(lesson.id)}
+      />
     );
   }
 
@@ -520,253 +199,15 @@ print(numbers[0])`}</code>
 
   if (problem && topic) {
     return (
-      <div className="space-y-6">
-        <button
-          onClick={backToProblemList}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
-        >
-          <ArrowLeft size={16} />
-          Back to {topic.title} problems
-        </button>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-violet-600">
-              DSA PRACTICE · {topic.title.toUpperCase()}
-            </span>
-
-            <DifficultyBadge difficulty={problem.difficulty} />
-          </div>
-
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
-            {problem.title}
-          </h1>
-
-          <div className="mt-6">
-            <h3 className="font-bold text-slate-900">
-              Problem statement
-            </h3>
-
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              {problem.description}
-            </p>
-          </div>
-
-          <div className="mt-7">
-            <h3 className="font-bold text-slate-900">
-              Examples
-            </h3>
-
-            <div className="mt-3 space-y-4">
-              {problem.examples.map((example, index) => (
-                <div
-                  key={index}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                >
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Example {index + 1}
-                  </p>
-
-                  <div className="mt-3 space-y-2 text-sm">
-                    <p>
-                      <span className="font-semibold text-slate-700">
-                        Input:
-                      </span>{" "}
-                      <code className="text-violet-700">
-                        {example.input}
-                      </code>
-                    </p>
-
-                    <p>
-                      <span className="font-semibold text-slate-700">
-                        Output:
-                      </span>{" "}
-                      <code className="text-emerald-700">
-                        {example.output}
-                      </code>
-                    </p>
-
-                    <p className="leading-6 text-slate-500">
-                      {example.explanation}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-7">
-            <h3 className="font-bold text-slate-900">
-              Constraints
-            </h3>
-
-            <ul className="mt-3 space-y-2">
-              {problem.constraints.map((constraint, index) => (
-                <li
-                  key={index}
-                  className="flex items-start gap-2 text-sm text-slate-600"
-                >
-                  <Circle
-                    size={7}
-                    className="mt-1.5 shrink-0 fill-violet-500 text-violet-500"
-                  />
-                  <code>{constraint}</code>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          
-          <div className="mt-7 rounded-xl border border-amber-100 bg-amber-50 p-5">
-            <div className="flex items-center gap-2 font-bold text-amber-900">
-              <Lightbulb size={19} />
-              Need a hint?
-            </div>
-
-            <p className="mt-1 text-sm text-amber-700">
-              Try solving the problem yourself first.
-              Reveal hints one at a time when you get stuck.
-            </p>
-
-            {visibleHints > 0 && (
-              <div className="mt-4 space-y-3">
-                {problem.hints.slice(0, visibleHints).map((hint, index) => (
-                  <div
-                    key={index}
-                    className="rounded-xl border border-amber-200 bg-white p-4"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-                      Hint {index + 1}
-                    </p>
-
-                    <p className="mt-2 text-sm leading-6 text-slate-700">
-                      {hint}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-medium text-amber-700">
-                {visibleHints} of {problem.hints.length} hints revealed
-              </span>
-
-              <button
-                onClick={() =>
-                  setVisibleHints((current) =>
-                    Math.min(current + 1, problem.hints.length)
-                  )
-                }
-                disabled={visibleHints >= problem.hints.length}
-                className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {visibleHints >= problem.hints.length
-                  ? "All hints revealed"
-                  : visibleHints === 0
-                    ? "Reveal first hint"
-                    : "Reveal next hint"}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-7 rounded-xl border border-violet-100 bg-violet-50 p-4">
-            <div className="flex items-center gap-2 font-semibold text-violet-900">
-              <Code2 size={18} />
-              Your task
-            </div>
-            
-          <div className="mt-7 rounded-xl border border-emerald-100 bg-emerald-50 p-5">
-            <div className="flex items-center gap-2 font-bold text-emerald-900">
-              <Code2 size={19} />
-              Python Solution
-            </div>
-
-            <p className="mt-1 text-sm text-emerald-700">
-              Tried solving it yourself? Reveal the reference
-              solution and understand how it works.
-            </p>
-
-            <button
-              onClick={() => setShowSolution((current) => !current)}
-              className="mt-4 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-            >
-              {showSolution ? "Hide Solution" : "Reveal Python Solution"}
-            </button>
-
-            {showSolution && (
-              <div className="mt-5 space-y-5">
-                <div>
-                  <h3 className="mb-3 font-semibold text-slate-800">
-                    Reference implementation
-                  </h3>
-
-                  <pre className="overflow-x-auto rounded-xl bg-slate-950 p-5 text-sm leading-7 text-emerald-300">
-                    <code>{problem.solution}</code>
-                  </pre>
-                </div>
-
-                <div>
-                  <h3 className="mb-3 font-semibold text-slate-800">
-                    Step-by-step explanation
-                  </h3>
-
-                  <div className="space-y-3">
-                    {problem.explanation.map((step, index) => (
-                      <div
-                        key={index}
-                        className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-white p-3"
-                      >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
-                          {index + 1}
-                        </span>
-
-                        <p className="text-sm leading-6 text-slate-700">
-                          {step}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="mb-3 font-semibold text-slate-800">
-                    Complexity Analysis
-                  </h3>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                        Time Complexity
-                      </p>
-                      <p className="mt-2 text-xl font-bold text-blue-900">
-                        {problem.timeComplexity}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-violet-100 bg-violet-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
-                        Space Complexity
-                      </p>
-                      <p className="mt-2 text-xl font-bold text-violet-900">
-                        {problem.spaceComplexity}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-            <p className="mt-2 text-sm leading-6 text-violet-800">
-              Try solving this problem in Python using your
-              preferred code editor. Hints, solutions and
-              progress tracking will be added in upcoming
-              updates.
-            </p>
-          </div>
-        </div>
-      </div>
+      <DsaProblemView
+        topic={topic}
+        problem={problem}
+        onBack={backToProblemList}
+        visibleHints={visibleHints}
+        setVisibleHints={setVisibleHints}
+        showSolution={showSolution}
+        setShowSolution={setShowSolution}
+      />
     );
   }
 
@@ -776,127 +217,19 @@ print(numbers[0])`}</code>
 
   if (topic) {
     return (
-      <div className="space-y-7">
-        <button
-          onClick={backToDsaTopics}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
-        >
-          <ArrowLeft size={16} />
-          Back to DSA topics
-        </button>
-
-        <div>
-          <div className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-violet-600">
-            <Layers size={17} />
-            DSA PRACTICE
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            {topic.title}
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            {topic.description}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          {["Easy", "Medium", "Hard"].map((level) => {
-            const count = topic.problems.filter(
-              (item) => item.difficulty === level
-            ).length;
-
-            return (
-              <div
-                key={level}
-                className="rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <p className="text-xs text-slate-400">
-                  {level}
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-slate-900">
-                  {count}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Problem set
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Choose a problem and work through it at your pace.
-            </p>
-          </div>
-
-          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-            {topic.problems.length} problems
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {difficulties.map((level) => (
-            <button
-              key={level}
-              onClick={() => setDifficultyFilter(level)}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                difficultyFilter === level
-                  ? "bg-violet-600 text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:text-violet-700"
-              }`}
-            >
-              {level}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-3">
-          {filteredProblems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                setActiveProblem(item.id);
-                setVisibleHints(0);
-                setShowSolution(false);
-              }}
-              className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-violet-200 hover:shadow-sm sm:p-5"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">
-                {topic.problems.indexOf(item) + 1}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="font-semibold text-slate-900">
-                  {item.title}
-                </h3>
-
-                <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-400">
-                  {item.description}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <DifficultyBadge difficulty={item.difficulty} />
-                <ArrowRight
-                  size={17}
-                  className="text-slate-400"
-                />
-              </div>
-            </button>
-          ))}
-
-          {filteredProblems.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-              No problems found for this difficulty.
-            </div>
-          )}
-        </div>
-      </div>
+      <DsaTopicView
+        topic={topic}
+        difficulties={difficulties}
+        difficultyFilter={difficultyFilter}
+        onDifficultyChange={setDifficultyFilter}
+        filteredProblems={filteredProblems}
+        onSelectProblem={(problemId) => {
+          setActiveProblem(problemId);
+          setVisibleHints(0);
+          setShowSolution(false);
+        }}
+        onBack={backToDsaTopics}
+      />
     );
   }
 
