@@ -16,7 +16,7 @@ export default function PythonHome({
   onOpenDsaPractice,
   completedCount,
   pythonLessons,
-  arraysTopic,
+  totalDsaProblems,
 }) {
   return (
     <div className="space-y-7">
@@ -88,13 +88,13 @@ export default function PythonHome({
 
           <p className="mt-2 text-sm leading-6 text-slate-500">
             Solve coding problems topic by topic. Start
-            with arrays and gradually develop your
+            with the fundamentals and gradually develop your
             problem-solving skills.
           </p>
 
           <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
             <span className="text-xs text-slate-400">
-              {arraysTopic.problems.length} problems available
+              {totalDsaProblems} problems available
             </span>
 
             <span className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600">

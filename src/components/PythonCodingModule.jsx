@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { pythonLessons } from "../data/pythonLessons";
-import { arraysTopic } from "../data/dsa/arrays";
+import { dsaTopics, getDsaTopic } from "../data/dsa/topics";
 import DsaProblemView from "./python-coding/DsaProblemView";
 import PythonLessonView from "./python-coding/PythonLessonView";
 import ComplexityLesson from "./python-coding/ComplexityLesson";
@@ -26,7 +26,6 @@ function loadProgress() {
     return [];
   }
 }
-
 
 export default function PythonCodingModule({ onBack }) {
   const [completedLessons, setCompletedLessons] =
@@ -66,8 +65,8 @@ export default function PythonCodingModule({ onBack }) {
     (item) => item.id === activeLesson
   );
 
-  const topic = activeTopic === "arrays"
-    ? arraysTopic
+  const topic = activeTopic
+    ? getDsaTopic(activeTopic)
     : null;
 
   const problem = topic?.problems.find(
@@ -87,6 +86,11 @@ export default function PythonCodingModule({ onBack }) {
         item.difficulty === difficultyFilter
     )
     : [];
+
+  const totalDsaProblems = dsaTopics.reduce(
+    (total, item) => total + item.problems.length,
+    0
+  );
 
   function toggleLessonComplete(lessonId) {
     setCompletedLessons((current) => {
@@ -144,7 +148,6 @@ export default function PythonCodingModule({ onBack }) {
     setShowSolution(false);
   }
 
-
   // --------------------------------
   // Time & Space Complexity lesson
   // --------------------------------
@@ -201,7 +204,7 @@ export default function PythonCodingModule({ onBack }) {
   }
 
   // --------------------------------
-  // Arrays problem list
+  // DSA problem list
   // --------------------------------
 
   if (topic) {
@@ -229,10 +232,10 @@ export default function PythonCodingModule({ onBack }) {
   if (activeSection === "dsa") {
     return (
       <DsaHome
-        arraysTopic={arraysTopic}
+        topics={dsaTopics}
         onBack={() => setActiveSection("home")}
         onOpenComplexity={() => setActiveSection("complexity")}
-        onOpenArrays={() => openTopic("arrays")}
+        onOpenTopic={openTopic}
       />
     );
   }
@@ -265,7 +268,7 @@ export default function PythonCodingModule({ onBack }) {
       onOpenDsaPractice={openDsaPractice}
       completedCount={completedCount}
       pythonLessons={pythonLessons}
-      arraysTopic={arraysTopic}
+      totalDsaProblems={totalDsaProblems}
     />
   );
-  }
+}

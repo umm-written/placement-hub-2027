@@ -10,10 +10,10 @@ import {
 } from "lucide-react";
 
 export default function DsaHome({
-  arraysTopic,
+  topics,
   onBack,
   onOpenComplexity,
-  onOpenArrays,
+  onOpenTopic,
 }) {
   return (
     <div className="space-y-7">
@@ -48,11 +48,11 @@ export default function DsaHome({
 
           <div>
             <h2 className="font-bold text-violet-900">
-              Your first milestone
+              Your learning milestone
             </h2>
 
             <p className="mt-1 text-sm text-violet-700">
-              Complete the Arrays problem set.
+              Work through the available DSA problem sets.
             </p>
           </div>
         </div>
@@ -94,40 +94,45 @@ export default function DsaHome({
           </div>
         </button>
 
-        <button
-          onClick={onOpenArrays}
-          className="w-full rounded-2xl border border-slate-200 bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md sm:p-6"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-              <Layers size={24} />
-            </div>
+        <div className="space-y-3">
+          {topics.map((topic) => (
+            <button
+              key={topic.id}
+              onClick={() => onOpenTopic(topic.id)}
+              className="w-full rounded-2xl border border-slate-200 bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                  <Layers size={24} />
+                </div>
 
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Available
-            </span>
-          </div>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  Available
+                </span>
+              </div>
 
-          <h3 className="mt-5 text-lg font-bold text-slate-900">
-            Arrays
-          </h3>
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
+                {topic.title}
+              </h3>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            {arraysTopic.description}
-          </p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                {topic.description}
+              </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <span className="flex items-center gap-2 text-xs text-slate-400">
-              <ListChecks size={15} />
-              {arraysTopic.problems.length} problems
-            </span>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <span className="flex items-center gap-2 text-xs text-slate-400">
+                  <ListChecks size={15} />
+                  {topic.problems.length} problems
+                </span>
 
-            <span className="inline-flex items-center gap-1 text-sm font-semibold text-violet-600">
-              Explore topic
-              <ArrowRight size={16} />
-            </span>
-          </div>
-        </button>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-violet-600">
+                  Explore topic
+                  <ArrowRight size={16} />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5">
@@ -136,8 +141,8 @@ export default function DsaHome({
         </p>
 
         <p className="mt-1 text-sm text-slate-400">
-          Strings, Searching, Sorting, Hash Maps, Two
-          Pointers and more will be added progressively.
+          Searching, Sorting, Hash Maps, Two Pointers and more
+          will be added progressively.
         </p>
       </div>
     </div>
