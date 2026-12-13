@@ -1,128 +1,138 @@
 
-import { ArrowLeft, ArrowRight, Layers } from "lucide-react";
+import { ArrowLeft, Circle, Code2 } from "lucide-react";
 import DifficultyBadge from "./shared/DifficultyBadge";
+import HintSection from "./shared/HintSection";
+import SolutionSection from "./shared/SolutionSection";
 
-export default function DsaTopicView({
+export default function DsaProblemView({
   topic,
-  difficulties,
-  difficultyFilter,
-  onDifficultyChange,
-  filteredProblems,
-  onSelectProblem,
+  problem,
   onBack,
+  visibleHints,
+  setVisibleHints,
+  showSolution,
+  setShowSolution,
 }) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <button
         onClick={onBack}
         className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
       >
         <ArrowLeft size={16} />
-        Back to DSA topics
+        Back to {topic.title} problems
       </button>
 
-      <div>
-        <div className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-violet-600">
-          <Layers size={17} />
-          DSA PRACTICE
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-bold uppercase tracking-wider text-violet-600">
+            DSA PRACTICE · {topic.title.toUpperCase()}
+          </span>
+
+          <DifficultyBadge difficulty={problem.difficulty} />
         </div>
 
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          {topic.title}
+        <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
+          {problem.title}
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-          {topic.description}
-        </p>
-      </div>
+        <div className="mt-6">
+          <h3 className="font-bold text-slate-900">
+            Problem statement
+          </h3>
 
-      <div className="grid grid-cols-3 gap-3">
-        {["Easy", "Medium", "Hard"].map((level) => {
-          const count = topic.problems.filter(
-            (item) => item.difficulty === level
-          ).length;
-
-          return (
-            <div
-              key={level}
-              className="rounded-xl border border-slate-200 bg-white p-4"
-            >
-              <p className="text-xs text-slate-400">{level}</p>
-
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {count}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">
-            Problem set
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Choose a problem and work through it at your pace.
+          <p className="mt-2 text-sm leading-7 text-slate-600">
+            {problem.description}
           </p>
         </div>
 
-        <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-          {topic.problems.length} problems
-        </span>
-      </div>
+        <div className="mt-7">
+          <h3 className="font-bold text-slate-900">
+            Examples
+          </h3>
 
-      <div className="flex flex-wrap gap-2">
-        {difficulties.map((level) => (
-          <button
-            key={level}
-            onClick={() => onDifficultyChange(level)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              difficultyFilter === level
-                ? "bg-violet-600 text-white"
-                : "border border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:text-violet-700"
-            }`}
-          >
-            {level}
-          </button>
-        ))}
-      </div>
+          <div className="mt-3 space-y-4">
+            {problem.examples.map((example, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Example {index + 1}
+                </p>
 
-      <div className="space-y-3">
-        {filteredProblems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => onSelectProblem(item.id)}
-            className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-violet-200 hover:shadow-sm sm:p-5"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">
-              {topic.problems.indexOf(item) + 1}
-            </div>
+                <div className="mt-3 space-y-2 text-sm">
+                  <p>
+                    <span className="font-semibold text-slate-700">
+                      Input:
+                    </span>{" "}
+                    <code className="text-violet-700">
+                      {example.input}
+                    </code>
+                  </p>
 
-            <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-slate-900">
-                {item.title}
-              </h3>
+                  <p>
+                    <span className="font-semibold text-slate-700">
+                      Output:
+                    </span>{" "}
+                    <code className="text-emerald-700">
+                      {example.output}
+                    </code>
+                  </p>
 
-              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">
-                {item.description}
-              </p>
-            </div>
-
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              <DifficultyBadge difficulty={item.difficulty} />
-
-              <ArrowRight size={17} className="text-slate-500" />
-            </div>
-          </button>
-        ))}
-
-        {filteredProblems.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            No problems found for this difficulty.
+                  <p className="leading-6 text-slate-500">
+                    {example.explanation}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
+
+        <div className="mt-7">
+          <h3 className="font-bold text-slate-900">
+            Constraints
+          </h3>
+
+          <ul className="mt-3 space-y-2">
+            {problem.constraints.map((constraint, index) => (
+              <li
+                key={index}
+                className="flex items-start gap-2 text-sm text-slate-600"
+              >
+                <Circle
+                  size={7}
+                  className="mt-1.5 shrink-0 fill-violet-500 text-violet-500"
+                />
+                <code>{constraint}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-7 rounded-xl border border-violet-100 bg-violet-50 p-4">
+          <div className="flex items-center gap-2 font-semibold text-violet-900">
+            <Code2 size={18} />
+            Your task
+          </div>
+
+          <p className="mt-2 text-sm leading-6 text-violet-800">
+            Try solving this problem in Python using your
+            preferred code editor.
+          </p>
+        </div>
+
+        <HintSection
+          hints={problem.hints}
+          visibleHints={visibleHints}
+          setVisibleHints={setVisibleHints}
+        />
+
+        <SolutionSection
+          problem={problem}
+          showSolution={showSolution}
+          setShowSolution={setShowSolution}
+        />
       </div>
     </div>
   );
