@@ -7,24 +7,26 @@ import {
   Target,
 } from "lucide-react";
 
-import { percentageModule } from "../data/percentages";
-import { profitLossModule } from "../data/profitLoss";
-import { simpleInterestModule } from "../data/simpleInterest";
-import { ratioProportionModule } from "../data/ratioProportion";
-import { timeWorkModule } from "../data/timeWork";
-import { timeSpeedDistanceModule } from "../data/timeSpeedDistance";
-import { averagesModule } from "../data/averages";
-import { mixturesAlligationModule } from "../data/mixturesAlligation";
-import { pipesCisternsModule } from "../data/pipesCisterns";
-import { trainsModule } from "../data/trains";
-import { boatsStreamsModule } from "../data/boatsStreams";
-import { numberSystemModule } from "../data/numberSystem";
-import { hcfLcmModule } from "../data/hcfLcm";
-import { basicAlgebraModule } from "../data/basicAlgebra";
-import { agesModule } from "../data/ages";
-import { permutationCombinationModule } from "../data/permutationCombination";
-import { probabilityModule } from "../data/probability";
-import { partnershipModule } from "../data/partnership";
+
+import { percentageModule } from "../data/aptitude/percentages";
+import { profitLossModule } from "../data/aptitude/profitLoss";
+import { simpleInterestModule } from "../data/aptitude/simpleInterest";
+import { ratioProportionModule } from "../data/aptitude/ratioProportion";
+import { timeWorkModule } from "../data/aptitude/timeWork";
+import { timeSpeedDistanceModule } from "../data/aptitude/timeSpeedDistance";
+import { averagesModule } from "../data/aptitude/averages";
+import { mixturesAlligationModule } from "../data/aptitude/mixturesAlligation";
+import { pipesCisternsModule } from "../data/aptitude/pipesCisterns";
+import { trainsModule } from "../data/aptitude/trains";
+import { boatsStreamsModule } from "../data/aptitude/boatsStreams";
+import { numberSystemModule } from "../data/aptitude/numberSystem";
+import { hcfLcmModule } from "../data/aptitude/hcfLcm";
+import { basicAlgebraModule } from "../data/aptitude/basicAlgebra";
+import { agesModule } from "../data/aptitude/ages";
+import { permutationCombinationModule } from "../data/aptitude/permutationCombination";
+import { probabilityModule } from "../data/aptitude/probability";
+import { partnershipModule } from "../data/aptitude/partnership";
+
 import AptitudeLessonView from "./aptitude/AptitudeLessonView";
 import AptitudeTimedTest from "./aptitude/AptitudeTimedTest";
 import AptitudePracticeView from "./aptitude/AptitudePracticeView";
