@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 import {
   Clock3,
   Flame,
@@ -25,6 +27,7 @@ function formatTime(seconds) {
 
 export default function Dashboard({
   tasks,
+  allTasks,
   toggleTask,
   totalSeconds,
   todaySeconds,
@@ -33,6 +36,7 @@ export default function Dashboard({
   streak,
   onSessionComplete,
 }) {
+  const [selectedTaskId, setSelectedTaskId] = useState("");
   const completed = tasks.filter((task) => task.done).length;
 
   const progress =
@@ -126,7 +130,12 @@ export default function Dashboard({
 
       {/* Focus timer */}
 
-      <StudyTimer onSessionComplete={onSessionComplete} />
+      <StudyTimer
+        tasks={allTasks.filter(task => !task.done)}
+        selectedTaskId={selectedTaskId}
+        onTaskChange={setSelectedTaskId}
+        onSessionComplete={onSessionComplete}
+      />
 
       {/* Statistics */}
 

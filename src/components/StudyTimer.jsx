@@ -10,17 +10,28 @@ import {
 
 const DURATION = 25 * 60;
 
-export default function StudyTimer({ onSessionComplete }) {
+export default function StudyTimer({
+  tasks = [],
+  selectedTaskId = "",
+  onTaskChange,
+  onSessionComplete,
+}) {
   const [remaining, setRemaining] = useState(DURATION);
   const [running, setRunning] = useState(false);
 
   const endAt = useRef(null);
   const callbackRef = useRef(onSessionComplete);
+  const selectedTaskRef = useRef(selectedTaskId);
+  const sessionTaskIdRef = useRef(null);
   const completedRef = useRef(false);
 
   useEffect(() => {
     callbackRef.current = onSessionComplete;
   }, [onSessionComplete]);
+
+  useEffect(() => {
+    selectedTaskRef.current = selectedTaskId;
+  }, [selectedTaskId]);
 
   useEffect(() => {
     if (!running) return;
@@ -36,7 +47,11 @@ export default function StudyTimer({ onSessionComplete }) {
       if (secondsLeft === 0 && !completedRef.current) {
         completedRef.current = true;
         setRunning(false);
-        callbackRef.current(DURATION);
+
+        callbackRef.current(
+          DURATION,
+          sessionTaskIdRef.current
+        );
       }
     }, 250);
 
@@ -47,6 +62,7 @@ export default function StudyTimer({ onSessionComplete }) {
     const seconds = remaining > 0 ? remaining : DURATION;
 
     completedRef.current = false;
+    sessionTaskIdRef.current = selectedTaskRef.current || null;
     endAt.current = Date.now() + seconds * 1000;
 
     setRemaining(seconds);
@@ -71,6 +87,7 @@ export default function StudyTimer({ onSessionComplete }) {
     completedRef.current = false;
     setRemaining(DURATION);
     endAt.current = null;
+    sessionTaskIdRef.current = null;
   }
 
   const minutes = Math.floor(remaining / 60);
@@ -103,6 +120,35 @@ export default function StudyTimer({ onSessionComplete }) {
         </span>
       </div>
 
+      <div className="mt-5">
+        <label
+          htmlFor="focus-task"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
+          Track this session against a task
+        </label>
+
+        <select
+          id="focus-task"
+          value={selectedTaskId}
+          onChange={(e) => onTaskChange?.(e.target.value)}
+          disabled={running}
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+        >
+          <option value="">No task selected</option>
+
+          {tasks.map((task) => (
+            <option key={task.id} value={task.id}>
+              {task.title}
+            </option>
+          ))}
+        </select>
+
+        <p className="mt-2 text-xs text-slate-400">
+          You can change the task before starting a session.
+        </p>
+      </div>
+
       <div className="mt-6 flex flex-col items-center">
         <div
           className="relative flex h-44 w-44 items-center justify-center rounded-full"
@@ -127,7 +173,11 @@ export default function StudyTimer({ onSessionComplete }) {
               className="flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
             >
               <Play size={17} fill="currentColor" />
-              {remaining === DURATION ? "Start focus" : remaining === 0 ? "Start again" : "Resume"}
+              {remaining === DURATION
+                ? "Start focus"
+                : remaining === 0
+                  ? "Start again"
+                  : "Resume"}
             </button>
           ) : (
             <button

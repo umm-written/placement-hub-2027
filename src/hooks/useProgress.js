@@ -254,7 +254,7 @@ export default function useProgress() {
   }
 
   // Record a completed focus session.
-  function completeFocusSession(seconds) {
+  function completeFocusSession(seconds, taskId = null) {
     const duration = Number(seconds);
 
     if (!Number.isFinite(duration) || duration <= 0) {
@@ -275,6 +275,16 @@ export default function useProgress() {
           (refreshed.todaySeconds || 0) + duration,
 
         xp: (refreshed.xp || 0) + 25,
+
+        tasks: refreshed.tasks.map(task =>
+          task.id === taskId
+            ? {
+                ...task,
+                actualMinutes:
+                  (Number(task.actualMinutes) || 0) + duration / 60,
+              }
+            : task
+        ),
 
         completedDates: (
           refreshed.completedDates || []

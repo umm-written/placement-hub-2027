@@ -110,6 +110,7 @@ export default function App() {
           {active === "Dashboard" ? (
             <Dashboard
               tasks={tasks}
+              allTasks={allTasks}
               toggleTask={toggleTask}
               totalSeconds={totalSeconds}
               todaySeconds={todaySeconds}
