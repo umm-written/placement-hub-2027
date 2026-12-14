@@ -338,7 +338,10 @@ class Queue:
         elif token == "*":
             result = left * right
         else:
-            result = int(left / right)
+            result = abs(left) // abs(right)
+
+            if (left < 0) != (right < 0):
+                result = -result
 
         stack.append(result)
 
