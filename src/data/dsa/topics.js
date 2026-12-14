@@ -5,6 +5,10 @@ import { searchingTopic } from "./searching";
 import { sortingTopic } from "./sorting";
 import { hashMapsSetsTopic } from "./hashMapsSets";
 import { twoPointersTopic } from "./twoPointers";
+import { slidingWindowTopic } from "./slidingWindow";
+import { recursionBacktrackingTopic } from "./recursionBacktracking";
+import { linkedListsTopic } from "./linkedLists";
+import { stacksQueuesTopic } from "./stacksQueues";
 
 export const dsaTopics = [
   arraysTopic,
@@ -13,6 +17,10 @@ export const dsaTopics = [
   sortingTopic,
   hashMapsSetsTopic,
   twoPointersTopic,
+  slidingWindowTopic,
+  recursionBacktrackingTopic,
+  linkedListsTopic,
+  stacksQueuesTopic,
 ];
 
 export function getDsaTopic(topicId) {
