@@ -147,17 +147,26 @@ export default function useProgress() {
 
   // Delete a task.
   function deleteTask(id) {
-    setProgress(current => ({
-      ...current,
+    setProgress(current => {
+      const claimedIds = current.claimedTaskIds || [];
+      const wasClaimed = claimedIds.includes(id);
 
-      tasks: current.tasks.filter(
-        task => task.id !== id
-      ),
+      return {
+        ...current,
 
-      claimedTaskIds: (
-        current.claimedTaskIds || []
-      ).filter(claimedId => claimedId !== id),
-    }));
+        tasks: current.tasks.filter(
+          task => task.id !== id
+        ),
+
+        claimedTaskIds: claimedIds.filter(
+          claimedId => claimedId !== id
+        ),
+
+        xp: wasClaimed
+          ? Math.max(0, (current.xp || 0) - 15)
+          : current.xp || 0,
+      };
+    });
   }
 
   // Complete or uncomplete a task.
