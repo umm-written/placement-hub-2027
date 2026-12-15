@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -31,8 +31,23 @@ import AptitudeLessonView from "./aptitude/AptitudeLessonView";
 import AptitudeTimedTest from "./aptitude/AptitudeTimedTest";
 import AptitudePracticeView from "./aptitude/AptitudePracticeView";
 import AptitudeChapterList from "./aptitude/AptitudeChapterList";
+import AptitudeAttemptHistory from "./aptitude/AptitudeAttemptHistory";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
+const ATTEMPTS_KEY = "placement-hub-aptitude-attempts-v1";
+const ACTIVE_CHAPTER_KEY = "placement-hub-aptitude-active-chapter-v1";
+
+function loadAttempts() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(ATTEMPTS_KEY) || "[]"
+    );
+
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
 const LEVELS = ["All", "Foundation", "TCS NQT", "Advanced"];
 
 const CHAPTERS = [
@@ -51,116 +66,116 @@ const CHAPTERS = [
     module: profitLossModule,
   },
   {
-  id: "simple-interest",
-  title: "Simple Interest & Compound Interest",
-  description:
-    "Master simple interest, compound interest, compounding frequency and financial applications.",
-  module: simpleInterestModule,
+    id: "simple-interest",
+    title: "Simple Interest & Compound Interest",
+    description:
+      "Master simple interest, compound interest, compounding frequency and financial applications.",
+    module: simpleInterestModule,
   },
   {
-  id: "ratio-proportion",
-  title: "Ratio & Proportion",
-  description:
-    "Build confidence with ratios, proportions, variation, partnership and multi-step TCS NQT-style problems.",
-  module: ratioProportionModule,
+    id: "ratio-proportion",
+    title: "Ratio & Proportion",
+    description:
+      "Build confidence with ratios, proportions, variation, partnership and multi-step TCS NQT-style problems.",
+    module: ratioProportionModule,
   },
   {
-  id: "time-work",
-  title: "Time & Work",
-  description:
-    "Master work rates, combined efficiency, workers and days, wages, alternate-day work and pipes and cisterns.",
-  module: timeWorkModule,
+    id: "time-work",
+    title: "Time & Work",
+    description:
+      "Master work rates, combined efficiency, workers and days, wages, alternate-day work and pipes and cisterns.",
+    module: timeWorkModule,
   },
   {
-  id: "time-speed-distance",
-  title: "Time, Speed & Distance",
-  description:
-    "Master speed calculations, average speed, relative motion, trains, boats, streams and circular tracks.",
-  module: timeSpeedDistanceModule,
+    id: "time-speed-distance",
+    title: "Time, Speed & Distance",
+    description:
+      "Master speed calculations, average speed, relative motion, trains, boats, streams and circular tracks.",
+    module: timeSpeedDistanceModule,
   },
   {
-  id: "averages",
-  title: "Averages",
-  description:
-    "Master arithmetic mean, combined averages, missing values, replacement, weighted averages and age-based problems.",
-  module: averagesModule,
+    id: "averages",
+    title: "Averages",
+    description:
+      "Master arithmetic mean, combined averages, missing values, replacement, weighted averages and age-based problems.",
+    module: averagesModule,
   },
   {
-  id: "mixtures-alligation",
-  title: "Mixtures & Alligation",
-  description:
-    "Master mixture ratios, concentrations, alligation, dilution, replacement and weighted price problems.",
-  module: mixturesAlligationModule,
+    id: "mixtures-alligation",
+    title: "Mixtures & Alligation",
+    description:
+      "Master mixture ratios, concentrations, alligation, dilution, replacement and weighted price problems.",
+    module: mixturesAlligationModule,
   },
   {
-  id: "pipes-cisterns",
-  title: "Pipes & Cisterns",
-  description:
-    "Master inlet and outlet rates, combined pipes, leaks, alternate operation and multi-stage tank problems.",
-  module: pipesCisternsModule,
+    id: "pipes-cisterns",
+    title: "Pipes & Cisterns",
+    description:
+      "Master inlet and outlet rates, combined pipes, leaks, alternate operation and multi-stage tank problems.",
+    module: pipesCisternsModule,
   },
   {
-  id: "trains",
-  title: "Trains",
-  description:
-    "Master train speed, pole and platform crossings, relative motion and two-train problems.",
-  module: trainsModule,
+    id: "trains",
+    title: "Trains",
+    description:
+      "Master train speed, pole and platform crossings, relative motion and two-train problems.",
+    module: trainsModule,
   },
   {
-  id: "boats-streams",
-  title: "Boats & Streams",
-  description:
-    "Master upstream and downstream speed, boat and stream calculations, floating objects and round-trip problems.",
-  module: boatsStreamsModule,
+    id: "boats-streams",
+    title: "Boats & Streams",
+    description:
+      "Master upstream and downstream speed, boat and stream calculations, floating objects and round-trip problems.",
+    module: boatsStreamsModule,
   },
   {
-  id: "number-system",
-  title: "Number System",
-  description:
-    "Master number types, divisibility, factors, remainders, unit digits and prime factorisation.",
-  module: numberSystemModule,
+    id: "number-system",
+    title: "Number System",
+    description:
+      "Master number types, divisibility, factors, remainders, unit digits and prime factorisation.",
+    module: numberSystemModule,
   },
   {
-  id: "hcf-lcm",
-  title: "HCF & LCM",
-  description:
-    "Master HCF, LCM, prime factorisation, divisibility and application-based problems.",
-  module: hcfLcmModule,
+    id: "hcf-lcm",
+    title: "HCF & LCM",
+    description:
+      "Master HCF, LCM, prime factorisation, divisibility and application-based problems.",
+    module: hcfLcmModule,
   },
   {
-  id: "basic-algebra",
-  title: "Basic Algebra",
-  description:
-    "Master algebraic expressions, equations, identities, factorisation, exponents and applications.",
-  module: basicAlgebraModule,
+    id: "basic-algebra",
+    title: "Basic Algebra",
+    description:
+      "Master algebraic expressions, equations, identities, factorisation, exponents and applications.",
+    module: basicAlgebraModule,
   },
   {
-  id: "ages",
-  title: "Ages",
-  description:
-    "Solve present, past and future age problems using ratios, averages and equations.",
-  module: agesModule,
+    id: "ages",
+    title: "Ages",
+    description:
+      "Solve present, past and future age problems using ratios, averages and equations.",
+    module: agesModule,
   },
   {
-  id: "permutation-combination",
-  title: "Permutation & Combination",
-  description:
-    "Master counting principles, arrangements, selections, circular permutations and restricted counting.",
-  module: permutationCombinationModule,
+    id: "permutation-combination",
+    title: "Permutation & Combination",
+    description:
+      "Master counting principles, arrangements, selections, circular permutations and restricted counting.",
+    module: permutationCombinationModule,
   },
   {
-  id: "probability",
-  title: "Probability",
-  description:
-    "Master probability rules, sample spaces, dice, coins, cards and conditional events.",
-  module: probabilityModule,
+    id: "probability",
+    title: "Probability",
+    description:
+      "Master probability rules, sample spaces, dice, coins, cards and conditional events.",
+    module: probabilityModule,
   },
   {
-  id: "partnership",
-  title: "Partnership",
-  description:
-    "Solve investment, capital-time, profit-sharing and changing-partner problems.",
-  module: partnershipModule,
+    id: "partnership",
+    title: "Partnership",
+    description:
+      "Solve investment, capital-time, profit-sharing and changing-partner problems.",
+    module: partnershipModule,
   },
 ];
 
@@ -187,7 +202,13 @@ function loadProgress() {
 }
 
 export default function AptitudeModule({ onBack }) {
-  const [activeChapter, setActiveChapter] = useState(null);
+  const [activeChapter, setActiveChapter] = useState(() => {
+    const saved = localStorage.getItem(ACTIVE_CHAPTER_KEY);
+
+    return CHAPTERS.some((chapter) => chapter.id === saved)
+      ? saved
+      : null;
+  });
   const [activeTab, setActiveTab] = useState("learn");
   const [lessonIndex, setLessonIndex] = useState(0);
   const [level, setLevel] = useState("All");
@@ -195,13 +216,23 @@ export default function AptitudeModule({ onBack }) {
   const [checked, setChecked] = useState({});
   const [completedByChapter, setCompletedByChapter] = useState(loadProgress);
 
+  const [attemptHistory, setAttemptHistory] = useState(loadAttempts);
   const [timedMode, setTimedMode] = useState(false);
   const [testStarted, setTestStarted] = useState(false);
   const [testSeconds, setTestSeconds] = useState(15 * 60);
   const [testFinished, setTestFinished] = useState(false);
+  const attemptRecordedRef = useRef(false);
 
   const activeModule =
     CHAPTERS.find((chapter) => chapter.id === activeChapter)?.module;
+
+  const testQuestions = useMemo(
+    () =>
+      activeModule?.questions.filter(
+        (question) => question.level !== "Foundation"
+      ) || [],
+    [activeModule]
+  );
 
   const completedLessons = activeChapter
     ? completedByChapter[activeChapter] || []
@@ -213,6 +244,21 @@ export default function AptitudeModule({ onBack }) {
       JSON.stringify(completedByChapter)
     );
   }, [completedByChapter]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      ATTEMPTS_KEY,
+      JSON.stringify(attemptHistory)
+    );
+  }, [attemptHistory]);
+
+  useEffect(() => {
+    if (activeChapter) {
+      localStorage.setItem(ACTIVE_CHAPTER_KEY, activeChapter);
+    } else {
+      localStorage.removeItem(ACTIVE_CHAPTER_KEY);
+    }
+  }, [activeChapter]);
 
   useEffect(() => {
     if (!testStarted || testFinished || testSeconds <= 0) return;
@@ -229,13 +275,59 @@ export default function AptitudeModule({ onBack }) {
     return () => window.clearTimeout(timer);
   }, [testStarted, testFinished, testSeconds]);
 
+  useEffect(() => {
+    if (
+      !testFinished ||
+      !testStarted ||
+      attemptRecordedRef.current
+    ) {
+      return;
+    }
+
+    attemptRecordedRef.current = true;
+
+    const totalQuestions = testQuestions.length;
+    const correct = testQuestions.filter(
+      question => answers[question.id] === question.answer
+    ).length;
+
+    const attempted = testQuestions.filter(
+      question => answers[question.id] !== undefined
+    ).length;
+
+    const attempt = {
+      id: crypto.randomUUID(),
+      chapterId: activeChapter,
+      chapterTitle: activeModule.title,
+      attemptedAt: new Date().toISOString(),
+      score: correct,
+      totalQuestions,
+      attemptedQuestions: attempted,
+      accuracy: totalQuestions
+        ? Math.round((correct / totalQuestions) * 100)
+        : 0,
+    };
+
+    setAttemptHistory(current => [
+      attempt,
+      ...current,
+    ].slice(0, 50));
+  }, [
+    testFinished,
+    testStarted,
+    testQuestions,
+    answers,
+    activeChapter,
+    activeModule,
+  ]);
+
   const lesson = activeModule?.lessons[lessonIndex];
 
   const visibleQuestions = activeModule
-  ? activeModule.questions.filter(
+    ? activeModule.questions.filter(
       (question) => level === "All" || question.level === level
     )
-  : [];
+    : [];
 
   const answeredCount = Object.keys(checked).filter((id) =>
     visibleQuestions.some((question) => question.id === id)
@@ -248,11 +340,6 @@ export default function AptitudeModule({ onBack }) {
   ).length;
 
   const completedCount = completedLessons.length;
-
-  const testQuestions =
-    activeModule?.questions.filter(
-      (question) => question.level !== "Foundation"
-    ) || [];
 
   const testAnswered = testQuestions.filter(
     (question) => answers[question.id] !== undefined
@@ -314,9 +401,10 @@ export default function AptitudeModule({ onBack }) {
     setChecked({});
     setTestSeconds(15 * 60);
     setTestFinished(false);
-    setTestStarted(true);
+    setTestStarted(false);
     setTimedMode(true);
     setActiveTab("practice");
+    attemptRecordedRef.current = false;
   }
 
   function checkQuestion(questionId) {
@@ -403,9 +491,8 @@ export default function AptitudeModule({ onBack }) {
               <div
                 className="h-full rounded-full bg-white transition-all"
                 style={{
-                  width: `${
-                    (completedCount / activeModule.lessons.length) * 100
-                  }%`,
+                  width: `${(completedCount / activeModule.lessons.length) * 100
+                    }%`,
                 }}
               />
             </div>
@@ -416,11 +503,10 @@ export default function AptitudeModule({ onBack }) {
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2">
         <button
           onClick={() => setActiveTab("learn")}
-          className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
-            activeTab === "learn"
+          className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${activeTab === "learn"
               ? "bg-violet-600 text-white shadow-sm"
               : "text-slate-500 hover:bg-slate-50"
-          }`}
+            }`}
         >
           Learn
         </button>
@@ -432,11 +518,10 @@ export default function AptitudeModule({ onBack }) {
             setTestStarted(false);
             setTestFinished(false);
           }}
-          className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
-            activeTab === "practice" && !timedMode
+          className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${activeTab === "practice" && !timedMode
               ? "bg-violet-600 text-white shadow-sm"
               : "text-slate-500 hover:bg-slate-50"
-          }`}
+            }`}
         >
           Practice
         </button>
@@ -477,6 +562,8 @@ export default function AptitudeModule({ onBack }) {
           testAnswered={testAnswered}
           testCorrect={testCorrect}
           testFinished={testFinished}
+          testStarted={testStarted}
+          onStartTest={() => setTestStarted(true)}
           answers={answers}
           checked={checked}
           onSelectAnswer={(questionId, optionIndex) =>
@@ -518,6 +605,11 @@ export default function AptitudeModule({ onBack }) {
           onCheckAnswer={checkQuestion}
         />
       )}
+
+      <AptitudeAttemptHistory
+        attempts={attemptHistory}
+        chapterId={activeChapter}
+      />
     </div>
   );
 }

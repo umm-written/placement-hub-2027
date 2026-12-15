@@ -14,6 +14,8 @@ export default function AptitudeTimedTest({
   onCheckAnswer,
   onSubmit,
   onRestart,
+  onStartTest,
+  testStarted,
 }) {
   return (
     <section className="space-y-5">
@@ -45,6 +47,35 @@ export default function AptitudeTimedTest({
         </div>
       </div>
 
+      {!testStarted && !testFinished && (
+        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-6 text-center">
+          <h3 className="text-lg font-bold text-slate-900">
+            Ready to begin?
+          </h3>
+
+          <p className="mt-2 text-sm text-slate-600">
+            You have 15 minutes to answer the mixed aptitude questions.
+            The timer will begin when you start.
+          </p>
+
+          <button
+            onClick={onStartTest}
+            className="mt-4 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+          >
+            Start test
+          </button>
+        </div>
+      )}
+
+      {testStarted && !testFinished && (
+        <button
+          onClick={onSubmit}
+          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
+        >
+          Submit test
+        </button>
+      )}
+
       {testFinished && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
           <div className="flex items-center gap-2 font-bold text-emerald-900">
@@ -59,34 +90,27 @@ export default function AptitudeTimedTest({
         </div>
       )}
 
-      {!testFinished && (
-        <button
-          onClick={onSubmit}
-          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
-        >
-          Submit test
-        </button>
+      {testStarted && (
+        <div className="grid gap-4">
+          {testQuestions.map((question, index) => (
+            <AptitudeQuestion
+              key={question.id}
+              question={question}
+              index={index}
+              showLevel={true}
+              selectedAnswer={answers[question.id]}
+              hasChecked={Boolean(checked[question.id])}
+              isCorrect={answers[question.id] === question.answer}
+              testStarted={true}
+              testFinished={testFinished}
+              onSelectAnswer={(optionIndex) =>
+                onSelectAnswer(question.id, optionIndex)
+              }
+              onCheckAnswer={() => onCheckAnswer(question.id)}
+            />
+          ))}
+        </div>
       )}
-
-      <div className="grid gap-4">
-        {testQuestions.map((question, index) => (
-          <AptitudeQuestion
-            key={question.id}
-            question={question}
-            index={index}
-            showLevel={true}
-            selectedAnswer={answers[question.id]}
-            hasChecked={Boolean(checked[question.id])}
-            isCorrect={answers[question.id] === question.answer}
-            testStarted={true}
-            testFinished={testFinished}
-            onSelectAnswer={(optionIndex) =>
-              onSelectAnswer(question.id, optionIndex)
-            }
-            onCheckAnswer={() => onCheckAnswer(question.id)}
-          />
-        ))}
-      </div>
 
       {testFinished && (
         <button
