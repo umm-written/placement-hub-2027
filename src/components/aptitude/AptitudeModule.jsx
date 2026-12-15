@@ -446,7 +446,7 @@ export default function AptitudeModule({ onBack }) {
         </button>
       </div>
 
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-600 p-6 text-white sm:p-8">
+      <section className="overflow-hidden rounded-2xl bg-[#285640] p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">

@@ -45,7 +45,7 @@ export default function PythonLearning({
         </p>
       </div>
 
-      <div className="rounded-3xl bg-gradient-to-r from-violet-600 to-indigo-600 p-6 text-white sm:p-8">
+      <div className="rounded-2xl border border-[#285640] bg-[#285640] p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
