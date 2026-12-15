@@ -21,6 +21,7 @@ function loadSavedTimerSession() {
         running: false,
         endAt: null,
         taskId: null,
+        recordedSeconds: 0,
       };
     }
 
@@ -40,18 +41,29 @@ function loadSavedTimerSession() {
         ? session.taskId
         : null;
 
+    const validRecordedSeconds =
+      Number.isFinite(session.recordedSeconds)
+        ? Math.max(
+            0,
+            Math.min(DURATION, session.recordedSeconds)
+          )
+        : 0;
+
     if (
       session.running === true &&
       Number.isFinite(session.endAt)
     ) {
+      const restoredRemaining = Math.max(
+        0,
+        Math.ceil((session.endAt - Date.now()) / 1000)
+      );
+
       return {
-        remaining: Math.max(
-          0,
-          Math.ceil((session.endAt - Date.now()) / 1000)
-        ),
+        remaining: Math.min(DURATION, restoredRemaining),
         running: true,
         endAt: session.endAt,
         taskId: validTaskId,
+        recordedSeconds: validRecordedSeconds,
       };
     }
 
@@ -60,6 +72,7 @@ function loadSavedTimerSession() {
       running: false,
       endAt: null,
       taskId: validTaskId,
+      recordedSeconds: validRecordedSeconds,
     };
   } catch (error) {
     console.error("Could not restore focus session:", error);
@@ -75,6 +88,7 @@ function loadSavedTimerSession() {
       running: false,
       endAt: null,
       taskId: null,
+      recordedSeconds: 0,
     };
   }
 }
@@ -84,6 +98,7 @@ export default function StudyTimer({
   selectedTaskId = "",
   onTaskChange,
   onSessionComplete,
+  onSessionPartial,
 }) {
   const [savedSession] = useState(loadSavedTimerSession);
 
@@ -100,6 +115,13 @@ export default function StudyTimer({
   const selectedTaskRef = useRef(selectedTaskId);
   const sessionTaskIdRef = useRef(savedSession.taskId);
   const completedRef = useRef(false);
+  const recordedSecondsRef = useRef(savedSession.recordedSeconds ?? 0);
+
+  const partialCallbackRef = useRef(onSessionPartial);
+
+  useEffect(() => {
+    partialCallbackRef.current = onSessionPartial;
+  }, [onSessionPartial]);
 
   useEffect(() => {
     callbackRef.current = onSessionComplete;
@@ -108,6 +130,23 @@ export default function StudyTimer({
   useEffect(() => {
     selectedTaskRef.current = selectedTaskId;
   }, [selectedTaskId]);
+
+  // Restore the task selection when recovering a saved session.
+  useEffect(() => {
+    const restoredTaskId = savedSession.taskId;
+
+    if (!restoredTaskId) return;
+
+    const taskExists = tasks.some(
+      task => task.id === restoredTaskId
+    );
+
+    if (taskExists) {
+      onTaskChange?.(restoredTaskId);
+    } else {
+      sessionTaskIdRef.current = null;
+    }
+  }, [savedSession.taskId, tasks, onTaskChange]);
 
   // Persist the current timer state.
   useEffect(() => {
@@ -119,6 +158,7 @@ export default function StudyTimer({
           running,
           endAt: running ? endAt.current : null,
           taskId: sessionTaskIdRef.current,
+          recordedSeconds: recordedSecondsRef.current,
         })
       );
     } catch (error) {
@@ -144,15 +184,38 @@ export default function StudyTimer({
 
         const taskId = sessionTaskIdRef.current;
 
+        const remainingToRecord = Math.max(
+          0,
+          DURATION - recordedSecondsRef.current
+        );
+
         endAt.current = null;
         sessionTaskIdRef.current = null;
+        recordedSecondsRef.current = 0;
 
-        callbackRef.current(DURATION, taskId);
+        callbackRef.current?.(remainingToRecord, taskId);
       }
     }, 250);
 
     return () => clearInterval(interval);
   }, [running]);
+
+  function recordPartialTime(remainingSeconds) {
+    const elapsedSeconds = DURATION - remainingSeconds;
+    const unrecordedSeconds = Math.max(
+      0,
+      elapsedSeconds - recordedSecondsRef.current
+    );
+
+    if (unrecordedSeconds > 0) {
+      partialCallbackRef.current?.(
+        unrecordedSeconds,
+        sessionTaskIdRef.current,
+      );
+
+      recordedSecondsRef.current = elapsedSeconds;
+    }
+  }
 
   function startTimer() {
     const seconds = remaining > 0 ? remaining : DURATION;
@@ -172,12 +235,13 @@ export default function StudyTimer({
 
   function pauseTimer() {
     if (endAt.current) {
-      setRemaining(
-        Math.max(
-          0,
-          Math.ceil((endAt.current - Date.now()) / 1000)
-        )
+      const nextRemaining = Math.max(
+        0,
+        Math.ceil((endAt.current - Date.now()) / 1000)
       );
+
+      setRemaining(nextRemaining);
+      recordPartialTime(nextRemaining);
     }
 
     endAt.current = null;
@@ -185,12 +249,22 @@ export default function StudyTimer({
   }
 
   function resetTimer() {
+    const currentRemaining = endAt.current
+      ? Math.max(
+          0,
+          Math.ceil((endAt.current - Date.now()) / 1000)
+        )
+      : remaining;
+
+    recordPartialTime(currentRemaining);
+
     setRunning(false);
     completedRef.current = false;
     setRemaining(DURATION);
 
     endAt.current = null;
     sessionTaskIdRef.current = null;
+    recordedSecondsRef.current = 0;
 
     try {
       localStorage.removeItem(TIMER_STORAGE_KEY);

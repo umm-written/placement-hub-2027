@@ -64,6 +64,7 @@ export default function App() {
     updateTask,
     deleteTask,
     toggleTask,
+    recordPartialFocusTime,
     completeFocusSession,
   } = useProgress();
 
@@ -120,6 +121,7 @@ export default function App() {
               xp={xp}
               streak={streak}
               onSessionComplete={completeFocusSession}
+              onSessionPartial={recordPartialFocusTime}
             />
           ) : active === "Daily Plan" ? (
             <DailyPlan

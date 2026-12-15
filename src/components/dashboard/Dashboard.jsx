@@ -35,6 +35,7 @@ export default function Dashboard({
   xp,
   streak,
   onSessionComplete,
+  onSessionPartial,
 }) {
   const [selectedTaskId, setSelectedTaskId] = useState("");
   const completed = tasks.filter((task) => task.done).length;
@@ -135,7 +136,8 @@ export default function Dashboard({
         selectedTaskId={selectedTaskId}
         onTaskChange={setSelectedTaskId}
         onSessionComplete={onSessionComplete}
-      />
+        onSessionPartial={onSessionPartial}
+        />
 
       {/* Statistics */}
 

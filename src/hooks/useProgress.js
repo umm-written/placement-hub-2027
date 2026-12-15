@@ -308,6 +308,41 @@ export default function useProgress() {
     });
   }
 
+
+  // Record partial focus time without awarding XP or streak credit.
+  function recordPartialFocusTime(seconds, taskId = null) {
+    const duration = Number(seconds);
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return;
+    }
+
+    setProgress(current => {
+      const today = getToday();
+      const refreshed = refreshProgressDate(current, today);
+
+      return {
+        ...refreshed,
+
+        totalSeconds:
+          (refreshed.totalSeconds || 0) + duration,
+
+        todaySeconds:
+          (refreshed.todaySeconds || 0) + duration,
+
+        tasks: refreshed.tasks.map(task =>
+          task.id === taskId
+            ? {
+                ...task,
+                actualMinutes:
+                  (Number(task.actualMinutes) || 0) + duration / 60,
+              }
+            : task
+        ),
+      };
+    });
+  }
+
   // Record a completed focus session.
   function completeFocusSession(seconds, taskId = null) {
     const duration = Number(seconds);
@@ -421,6 +456,7 @@ export default function useProgress() {
     deleteTask,
     toggleTask,
     addTaskStudyTime,
+    recordPartialFocusTime,
     completeFocusSession,
   };
 }
