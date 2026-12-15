@@ -64,14 +64,16 @@ function migrateTask(task, fallbackDate) {
   };
 }
 
-function createOpeningXpTransaction(amount) {
+function createXpReconciliationTransaction(amount) {
   return {
-    id: `xp-opening-${Date.now()}`,
-    type: "opening_balance",
+    id: `xp-reconciliation-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 9)}`,
+    type: "balance_reconciliation",
     amount,
     timestamp: new Date().toISOString(),
     referenceId: null,
-    description: "Existing XP balance",
+    description: "XP balance reconciliation",
   };
 }
 
@@ -139,6 +141,35 @@ export function loadProgress() {
 
     const needsXpMigration = data.xpMigrationV2 !== true;
     const previousDate = data.date || today;
+    const currentXp = needsXpMigration
+      ? 0
+      : Math.max(0, Number(data.xp) || 0);
+
+    const transactions = needsXpMigration
+      ? []
+      : Array.isArray(data.xpTransactions)
+        ? data.xpTransactions.filter(
+            transaction =>
+              transaction &&
+              typeof transaction === "object" &&
+              typeof transaction.amount === "number" &&
+              Number.isFinite(transaction.amount)
+          )
+        : [];
+
+    const ledgerXp = transactions.reduce(
+      (sum, transaction) => sum + transaction.amount,
+      0
+    );
+
+    const xpDifference = currentXp - ledgerXp;
+
+    const xpTransactions = xpDifference === 0
+      ? transactions
+      : [
+          ...transactions,
+          createXpReconciliationTransaction(xpDifference),
+        ];
 
     // Migrate older task records.
     const tasks = (
@@ -153,9 +184,7 @@ export function loadProgress() {
 
       totalSeconds: Number(data.totalSeconds) || 0,
 
-      xp: needsXpMigration
-        ? 0
-        : Number(data.xp) || 0,
+      xp: currentXp,
 
       xpMigrationV2: true,
 
@@ -163,11 +192,8 @@ export function loadProgress() {
         ? data.completedDates
         : [],
 
-      xpTransactions: Array.isArray(data.xpTransactions)
-  ? data.xpTransactions
-  : (Number(data.xp) > 0 && !needsXpMigration
-      ? [createOpeningXpTransaction(Number(data.xp))]
-      : []),
+      xpTransactions,
+      
       claimedTaskIds: Array.isArray(data.claimedTaskIds)
         ? data.claimedTaskIds
         : [],
