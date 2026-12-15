@@ -1,4 +1,3 @@
-
 import { ArrowLeft, ArrowRight, Layers } from "lucide-react";
 import DifficultyBadge from "./shared/DifficultyBadge";
 
@@ -15,20 +14,20 @@ export default function DsaTopicView({
     <div className="space-y-7">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-white"
+        className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700"
       >
         <ArrowLeft size={16} />
         Back to DSA topics
       </button>
 
       <div>
-        <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-violet-400">
+        <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-violet-600">
           <Layers size={17} />
           DSA PRACTICE
         </div>
 
-        <h1 className="text-3xl font-bold text-white">{topic.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-400">
+        <h1 className="text-3xl font-bold text-slate-900">{topic.title}</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-500">
           {topic.description}
         </p>
       </div>
@@ -42,10 +41,10 @@ export default function DsaTopicView({
           return (
             <div
               key={level}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+              className="rounded-2xl border border-slate-200 bg-white p-4"
             >
-              <p className="text-xs text-slate-400">{level}</p>
-              <p className="mt-1 text-2xl font-bold text-white">{count}</p>
+              <p className="text-xs font-medium text-slate-500">{level}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900">{count}</p>
             </div>
           );
         })}
@@ -53,8 +52,8 @@ export default function DsaTopicView({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-white">Problem set</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <h2 className="text-lg font-bold text-slate-900">Problem set</h2>
+          <p className="mt-1 text-sm text-slate-500">
             Choose a problem and work through it at your pace.
           </p>
         </div>
@@ -71,8 +70,8 @@ export default function DsaTopicView({
             onClick={() => onDifficultyChange(level)}
             className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
               difficultyFilter === level
-                ? "bg-violet-500 text-white"
-                : "border border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.07] hover:text-white"
+                ? "bg-violet-600 text-white"
+                : "border border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700"
             }`}
           >
             {level}
@@ -85,28 +84,28 @@ export default function DsaTopicView({
           <button
             key={item.id}
             onClick={() => onSelectProblem(item.id)}
-            className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:border-violet-500/40 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-violet-200 hover:shadow-sm"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-sm font-bold text-slate-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-sm font-bold text-slate-500">
               {topic.problems.indexOf(item) + 1}
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-white">{item.title}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-slate-400">
+              <h3 className="font-semibold text-slate-900">{item.title}</h3>
+              <p className="mt-1 line-clamp-2 text-sm text-slate-500">
                 {item.description}
               </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-3">
               <DifficultyBadge difficulty={item.difficulty} />
-              <ArrowRight size={17} className="text-slate-500" />
+              <ArrowRight size={17} className="text-slate-400" />
             </div>
           </button>
         ))}
 
         {filteredProblems.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-slate-400">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
             No problems found for this difficulty.
           </div>
         )}
