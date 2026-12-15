@@ -9,6 +9,75 @@ import {
 } from "lucide-react";
 
 const DURATION = 25 * 60;
+const TIMER_STORAGE_KEY = "placement-hub-focus-session-v1";
+
+function loadSavedTimerSession() {
+  try {
+    const saved = localStorage.getItem(TIMER_STORAGE_KEY);
+
+    if (!saved) {
+      return {
+        remaining: DURATION,
+        running: false,
+        endAt: null,
+        taskId: null,
+      };
+    }
+
+    const session = JSON.parse(saved);
+
+    if (!session || typeof session !== "object") {
+      throw new Error("Invalid saved timer session");
+    }
+
+    const validRemaining =
+      Number.isFinite(session.remaining)
+        ? Math.max(0, Math.min(DURATION, session.remaining))
+        : DURATION;
+
+    const validTaskId =
+      typeof session.taskId === "string"
+        ? session.taskId
+        : null;
+
+    if (
+      session.running === true &&
+      Number.isFinite(session.endAt)
+    ) {
+      return {
+        remaining: Math.max(
+          0,
+          Math.ceil((session.endAt - Date.now()) / 1000)
+        ),
+        running: true,
+        endAt: session.endAt,
+        taskId: validTaskId,
+      };
+    }
+
+    return {
+      remaining: validRemaining,
+      running: false,
+      endAt: null,
+      taskId: validTaskId,
+    };
+  } catch (error) {
+    console.error("Could not restore focus session:", error);
+
+    try {
+      localStorage.removeItem(TIMER_STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable.
+    }
+
+    return {
+      remaining: DURATION,
+      running: false,
+      endAt: null,
+      taskId: null,
+    };
+  }
+}
 
 export default function StudyTimer({
   tasks = [],
@@ -16,13 +85,20 @@ export default function StudyTimer({
   onTaskChange,
   onSessionComplete,
 }) {
-  const [remaining, setRemaining] = useState(DURATION);
-  const [running, setRunning] = useState(false);
+  const [savedSession] = useState(loadSavedTimerSession);
 
-  const endAt = useRef(null);
+  const [remaining, setRemaining] = useState(
+    savedSession.remaining
+  );
+
+  const [running, setRunning] = useState(
+    savedSession.running
+  );
+
+  const endAt = useRef(savedSession.endAt);
   const callbackRef = useRef(onSessionComplete);
   const selectedTaskRef = useRef(selectedTaskId);
-  const sessionTaskIdRef = useRef(null);
+  const sessionTaskIdRef = useRef(savedSession.taskId);
   const completedRef = useRef(false);
 
   useEffect(() => {
@@ -33,6 +109,24 @@ export default function StudyTimer({
     selectedTaskRef.current = selectedTaskId;
   }, [selectedTaskId]);
 
+  // Persist the current timer state.
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        TIMER_STORAGE_KEY,
+        JSON.stringify({
+          remaining,
+          running,
+          endAt: running ? endAt.current : null,
+          taskId: sessionTaskIdRef.current,
+        })
+      );
+    } catch (error) {
+      console.error("Could not save focus session:", error);
+    }
+  }, [remaining, running]);
+
+  // Run the countdown and complete expired sessions.
   useEffect(() => {
     if (!running) return;
 
@@ -48,10 +142,12 @@ export default function StudyTimer({
         completedRef.current = true;
         setRunning(false);
 
-        callbackRef.current(
-          DURATION,
-          sessionTaskIdRef.current
-        );
+        const taskId = sessionTaskIdRef.current;
+
+        endAt.current = null;
+        sessionTaskIdRef.current = null;
+
+        callbackRef.current(DURATION, taskId);
       }
     }, 250);
 
@@ -62,7 +158,12 @@ export default function StudyTimer({
     const seconds = remaining > 0 ? remaining : DURATION;
 
     completedRef.current = false;
-    sessionTaskIdRef.current = selectedTaskRef.current || null;
+
+    if (!sessionTaskIdRef.current) {
+      sessionTaskIdRef.current =
+        selectedTaskRef.current || null;
+    }
+
     endAt.current = Date.now() + seconds * 1000;
 
     setRemaining(seconds);
@@ -79,6 +180,7 @@ export default function StudyTimer({
       );
     }
 
+    endAt.current = null;
     setRunning(false);
   }
 
@@ -86,8 +188,15 @@ export default function StudyTimer({
     setRunning(false);
     completedRef.current = false;
     setRemaining(DURATION);
+
     endAt.current = null;
     sessionTaskIdRef.current = null;
+
+    try {
+      localStorage.removeItem(TIMER_STORAGE_KEY);
+    } catch (error) {
+      console.error("Could not clear focus session:", error);
+    }
   }
 
   const minutes = Math.floor(remaining / 60);
@@ -97,7 +206,8 @@ export default function StudyTimer({
     `${String(minutes).padStart(2, "0")}:` +
     `${String(seconds).padStart(2, "0")}`;
 
-  const percentage = ((DURATION - remaining) / DURATION) * 100;
+  const percentage =
+    ((DURATION - remaining) / DURATION) * 100;
 
   return (
     <div className="rounded-2xl border border-violet-100 bg-white p-5 sm:p-6">
@@ -160,6 +270,7 @@ export default function StudyTimer({
             <span className="text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
               {formattedTime}
             </span>
+
             <span className="mt-1 text-xs text-slate-400">
               {running ? "Stay focused" : "Ready when you are"}
             </span>
