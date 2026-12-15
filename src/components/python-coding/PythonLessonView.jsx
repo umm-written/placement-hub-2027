@@ -99,7 +99,7 @@ export default function PythonLessonView({
             }`}
           >
             <Check size={16} />
-            {isCompleted ? "Completed" : "Mark complete"}
+            {isCompleted ? "Reopen lesson" : "Mark complete"}
           </button>
 
           <button
