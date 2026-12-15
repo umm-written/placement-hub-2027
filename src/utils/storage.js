@@ -64,6 +64,17 @@ function migrateTask(task, fallbackDate) {
   };
 }
 
+function createOpeningXpTransaction(amount) {
+  return {
+    id: `xp-opening-${Date.now()}`,
+    type: "opening_balance",
+    amount,
+    timestamp: new Date().toISOString(),
+    referenceId: null,
+    description: "Existing XP balance",
+  };
+}
+
 function createInitialProgress() {
   return {
     date: getToday(),
@@ -74,6 +85,7 @@ function createInitialProgress() {
     xpMigrationV2: true,
     completedDates: [],
     claimedTaskIds: [],
+    xpTransactions: [],
   };
 }
 
@@ -151,6 +163,11 @@ export function loadProgress() {
         ? data.completedDates
         : [],
 
+      xpTransactions: Array.isArray(data.xpTransactions)
+  ? data.xpTransactions
+  : (Number(data.xp) > 0 && !needsXpMigration
+      ? [createOpeningXpTransaction(Number(data.xp))]
+      : []),
       claimedTaskIds: Array.isArray(data.claimedTaskIds)
         ? data.claimedTaskIds
         : [],

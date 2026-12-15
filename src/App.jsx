@@ -9,6 +9,7 @@ import PythonCodingModule from "./components/PythonCodingModule";
 import Sidebar from "./components/layout/Sidebar";
 import navigation from "./components/layout/navigation";
 import Dashboard from "./components/dashboard/Dashboard";
+import Rewards from "./components/rewards/Rewards";
 
 function PlaceholderPage({ name }) {
   const item = navigation.find((item) => item.name === name);
@@ -57,6 +58,7 @@ export default function App() {
     todaySeconds,
     wallet,
     xp,
+    xpTransactions,
     streak,
     addTask,
     updateTask,
@@ -131,6 +133,8 @@ export default function App() {
             <AptitudeModule onBack={() => setActive("Dashboard")} />
           ) : active === "Python & Coding" ? (
             <PythonCodingModule onBack={() => setActive("Dashboard")} />
+          ) : active === "Rewards" ? (
+            <Rewards xp={xp} xpTransactions={xpTransactions} />
           ) : (
             <PlaceholderPage name={active} />
           )}

@@ -22,6 +22,43 @@ function generateTaskId() {
     .slice(2, 9)}`;
 }
 
+function applyXpTransaction(
+  progress,
+  { type, amount, referenceId = null, description }
+) {
+  const currentXp = Number(progress.xp) || 0;
+
+  // Prevent XP from going below zero.
+  const appliedAmount = amount < 0
+    ? -Math.min(currentXp, Math.abs(amount))
+    : amount;
+
+  if (appliedAmount === 0) {
+    return progress;
+  }
+
+  const transaction = {
+    id:
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `xp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    type,
+    amount: appliedAmount,
+    timestamp: new Date().toISOString(),
+    referenceId,
+    description,
+  };
+
+  return {
+    ...progress,
+    xp: currentXp + appliedAmount,
+    xpTransactions: [
+      ...(progress.xpTransactions || []),
+      transaction,
+    ],
+  };
+}
+
 export default function useProgress() {
   const [progress, setProgress] = useState(() =>
     loadProgress()
@@ -151,20 +188,31 @@ export default function useProgress() {
       const claimedIds = current.claimedTaskIds || [];
       const wasClaimed = claimedIds.includes(id);
 
-      return {
-        ...current,
+      const task = current.tasks.find(
+        item => item.id === id
+      );
 
-        tasks: current.tasks.filter(
+      let updated = current;
+
+      if (wasClaimed && task) {
+        updated = applyXpTransaction(current, {
+          type: "task_deleted",
+          amount: -15,
+          referenceId: id,
+          description: `Reversed XP: deleted task "${task.title}"`,
+        });
+      }
+
+      return {
+        ...updated,
+
+        tasks: updated.tasks.filter(
           task => task.id !== id
         ),
 
         claimedTaskIds: claimedIds.filter(
           claimedId => claimedId !== id
         ),
-
-        xp: wasClaimed
-          ? Math.max(0, (current.xp || 0) - 15)
-          : current.xp || 0,
       };
     });
   }
@@ -178,25 +226,33 @@ export default function useProgress() {
         item => item.id === id
       );
 
-      if (!task) {
-        return refreshed;
-      }
+      if (!task) return refreshed;
 
       const isCompleting = !task.done;
-
       const claimedIds = refreshed.claimedTaskIds || [];
       const alreadyClaimed = claimedIds.includes(id);
 
+      let updated = refreshed;
       let updatedClaimedIds = claimedIds;
-      let updatedXp = refreshed.xp || 0;
 
       if (isCompleting && !alreadyClaimed) {
-        updatedXp += 15;
+        updated = applyXpTransaction(refreshed, {
+          type: "task_completed",
+          amount: 15,
+          referenceId: id,
+          description: `Completed task: ${task.title}`,
+        });
+
         updatedClaimedIds = [...claimedIds, id];
       }
 
       if (!isCompleting && alreadyClaimed) {
-        updatedXp = Math.max(0, updatedXp - 15);
+        updated = applyXpTransaction(refreshed, {
+          type: "task_uncompleted",
+          amount: -15,
+          referenceId: id,
+          description: `Reversed XP: ${task.title} marked incomplete`,
+        });
 
         updatedClaimedIds = claimedIds.filter(
           claimedId => claimedId !== id
@@ -204,9 +260,9 @@ export default function useProgress() {
       }
 
       return {
-        ...refreshed,
+        ...updated,
 
-        tasks: refreshed.tasks.map(item =>
+        tasks: updated.tasks.map(item =>
           item.id === id
             ? {
                 ...item,
@@ -218,7 +274,6 @@ export default function useProgress() {
             : item
         ),
 
-        xp: updatedXp,
         claimedTaskIds: updatedClaimedIds,
       };
     });
@@ -265,8 +320,15 @@ export default function useProgress() {
       const today = getToday();
       const refreshed = refreshProgressDate(current, today);
 
+      const updated = applyXpTransaction(refreshed, {
+        type: "focus_session_completed",
+        amount: 25,
+        referenceId: taskId,
+        description: "Completed a 25-minute focus session",
+      });
+
       return {
-        ...refreshed,
+        ...updated,
 
         totalSeconds:
           (refreshed.totalSeconds || 0) + duration,
@@ -274,9 +336,7 @@ export default function useProgress() {
         todaySeconds:
           (refreshed.todaySeconds || 0) + duration,
 
-        xp: (refreshed.xp || 0) + 25,
-
-        tasks: refreshed.tasks.map(task =>
+        tasks: updated.tasks.map(task =>
           task.id === taskId
             ? {
                 ...task,
@@ -353,6 +413,7 @@ export default function useProgress() {
     wallet,
 
     xp: progress.xp || 0,
+    xpTransactions: progress.xpTransactions || [],
     streak: calculateStreak(),
 
     addTask,
