@@ -7,7 +7,7 @@ const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const ATTEMPTS_KEY = "placement-hub-aptitude-attempts-v1";
 const ACTIVE_CHAPTER_KEY = "placement-hub-aptitude-active-chapter-v1";
 
-vi.mock("./aptitude/AptitudeChapterList", () => ({
+vi.mock("./AptitudeChapterList", () => ({
   default: ({ chapters, onSelectChapter }) => (
     <div>
       {chapters.map(chapter => (
@@ -22,7 +22,7 @@ vi.mock("./aptitude/AptitudeChapterList", () => ({
   ),
 }));
 
-vi.mock("./aptitude/AptitudeLessonView", () => ({
+vi.mock("./AptitudeLessonView", () => ({
   default: ({ lesson, completedLessons, onMarkComplete }) => (
     <div>
       <h2>{lesson.title}</h2>
@@ -36,7 +36,7 @@ vi.mock("./aptitude/AptitudeLessonView", () => ({
   ),
 }));
 
-vi.mock("./aptitude/AptitudeTimedTest", () => ({
+vi.mock("./AptitudeTimedTest", () => ({
   default: ({
     testQuestions,
     onStartTest,
@@ -62,11 +62,11 @@ vi.mock("./aptitude/AptitudeTimedTest", () => ({
   ),
 }));
 
-vi.mock("./aptitude/AptitudePracticeView", () => ({
+vi.mock("./AptitudePracticeView", () => ({
   default: () => <div>Practice view</div>,
 }));
 
-vi.mock("./aptitude/AptitudeAttemptHistory", () => ({
+vi.mock("./AptitudeAttemptHistory", () => ({
   default: ({ attempts }) => (
     <div>
       <p>Attempt count: {attempts.length}</p>

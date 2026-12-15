@@ -15,7 +15,7 @@ import {
   Trophy,
 } from "lucide-react";
 
-import StudyTimer from "../StudyTimer";
+import StudyTimer from "../shared/StudyTimer";
 import StatCard from "./StatCard";
 
 function formatTime(seconds) {
