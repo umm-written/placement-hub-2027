@@ -88,7 +88,7 @@ export default function DailyPlan({
     .filter(task => task.done)
     .reduce(
       (total, task) =>
-        total + (Number(task.estimatedMinutes) || 0),
+        total + (Number(task.actualMinutes) || 0),
       0
     );
 
