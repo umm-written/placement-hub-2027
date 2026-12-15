@@ -8,30 +8,30 @@ import {
 } from "lucide-react";
 
 
-import { percentageModule } from "../data/aptitude/percentages";
-import { profitLossModule } from "../data/aptitude/profitLoss";
-import { simpleInterestModule } from "../data/aptitude/simpleInterest";
-import { ratioProportionModule } from "../data/aptitude/ratioProportion";
-import { timeWorkModule } from "../data/aptitude/timeWork";
-import { timeSpeedDistanceModule } from "../data/aptitude/timeSpeedDistance";
-import { averagesModule } from "../data/aptitude/averages";
-import { mixturesAlligationModule } from "../data/aptitude/mixturesAlligation";
-import { pipesCisternsModule } from "../data/aptitude/pipesCisterns";
-import { trainsModule } from "../data/aptitude/trains";
-import { boatsStreamsModule } from "../data/aptitude/boatsStreams";
-import { numberSystemModule } from "../data/aptitude/numberSystem";
-import { hcfLcmModule } from "../data/aptitude/hcfLcm";
-import { basicAlgebraModule } from "../data/aptitude/basicAlgebra";
-import { agesModule } from "../data/aptitude/ages";
-import { permutationCombinationModule } from "../data/aptitude/permutationCombination";
-import { probabilityModule } from "../data/aptitude/probability";
-import { partnershipModule } from "../data/aptitude/partnership";
+import { percentageModule } from "../../data/aptitude/percentages";
+import { profitLossModule } from "../../data/aptitude/profitLoss";
+import { simpleInterestModule } from "../../data/aptitude/simpleInterest";
+import { ratioProportionModule } from "../../data/aptitude/ratioProportion";
+import { timeWorkModule } from "../../data/aptitude/timeWork";
+import { timeSpeedDistanceModule } from "../../data/aptitude/timeSpeedDistance";
+import { averagesModule } from "../../data/aptitude/averages";
+import { mixturesAlligationModule } from "../../data/aptitude/mixturesAlligation";
+import { pipesCisternsModule } from "../../data/aptitude/pipesCisterns";
+import { trainsModule } from "../../data/aptitude/trains";
+import { boatsStreamsModule } from "../../data/aptitude/boatsStreams";
+import { numberSystemModule } from "../../data/aptitude/numberSystem";
+import { hcfLcmModule } from "../../data/aptitude/hcfLcm";
+import { basicAlgebraModule } from "../../data/aptitude/basicAlgebra";
+import { agesModule } from "../../data/aptitude/ages";
+import { permutationCombinationModule } from "../../data/aptitude/permutationCombination";
+import { probabilityModule } from "../../data/aptitude/probability";
+import { partnershipModule } from "../../data/aptitude/partnership";
 
-import AptitudeLessonView from "./aptitude/AptitudeLessonView";
-import AptitudeTimedTest from "./aptitude/AptitudeTimedTest";
-import AptitudePracticeView from "./aptitude/AptitudePracticeView";
-import AptitudeChapterList from "./aptitude/AptitudeChapterList";
-import AptitudeAttemptHistory from "./aptitude/AptitudeAttemptHistory";
+import AptitudeLessonView from "./AptitudeLessonView";
+import AptitudeTimedTest from "./AptitudeTimedTest";
+import AptitudePracticeView from "./AptitudePracticeView";
+import AptitudeChapterList from "./AptitudeChapterList";
+import AptitudeAttemptHistory from "./AptitudeAttemptHistory";
 
 const PROGRESS_KEY = "placement-hub-aptitude-progress-v1";
 const ATTEMPTS_KEY = "placement-hub-aptitude-attempts-v1";

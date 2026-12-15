@@ -1,16 +1,35 @@
-# React + Vite
+# Placement Hub 2027
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal placement-preparation workspace focused on TCS NQT practice, study planning and consistent learning.
 
-Currently, two official plugins are available:
+## What's included
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dashboard:** Pomodoro focus timer, daily task overview, study-time summary, streak, XP and study wallet.
+- **Daily Plan:** Create, update and complete study tasks.
+- **Aptitude:** Chapter-based lessons, practice questions and timed mixed tests.
+- **Python & Coding:** Python lessons and the existing DSA topic/problem library.
 
-## React Compiler
+The handover version keeps the scope focused. Semester, Projects, Settings and the separate Rewards page are not part of the active application navigation.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the ESLint configuration
+Use Node.js 22 or a compatible current LTS release.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm ci
+npm run dev
+```
+
+## Quality checks
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+## Progress and browser data
+
+Study plans, learning progress and focus-session data are stored in the browser's local storage on the device where the app is used. Continue using the same browser on the same device to keep using that local progress. Clearing browser site data or switching browsers/devices can make that progress unavailable.
+
+There is no account sign-in or cross-device synchronization in this version.

@@ -7,9 +7,9 @@ import {
   Plus,
 } from "lucide-react";
 
-import TaskForm from "./daily-plan/TaskForm";
-import TaskList from "./daily-plan/TaskList";
-import SummaryCards from "./daily-plan/SummaryCards";
+import TaskForm from "./TaskForm";
+import TaskList from "./TaskList";
+import SummaryCards from "./SummaryCards";
 
 function getLocalDate(date = new Date()) {
   const year = date.getFullYear();

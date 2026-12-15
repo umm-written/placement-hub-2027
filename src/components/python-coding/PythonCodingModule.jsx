@@ -1,15 +1,15 @@
 
 import { useEffect, useState } from "react";
 
-import { pythonLessons } from "../data/pythonLessons";
-import { dsaTopics, getDsaTopic } from "../data/dsa/topics";
-import DsaProblemView from "./python-coding/DsaProblemView";
-import PythonLessonView from "./python-coding/PythonLessonView";
-import ComplexityLesson from "./python-coding/ComplexityLesson";
-import DsaTopicView from "./python-coding/DsaTopicView";
-import DsaHome from "./python-coding/DsaHome";
-import PythonLearning from "./python-coding/PythonLearning";
-import PythonHome from "./python-coding/PythonHome";
+import { pythonLessons } from "../../data/pythonLessons";
+import { dsaTopics, getDsaTopic } from "../../data/dsa/topics";
+import DsaProblemView from "./DsaProblemView";
+import PythonLessonView from "./PythonLessonView";
+import ComplexityLesson from "./ComplexityLesson";
+import DsaTopicView from "./DsaTopicView";
+import DsaHome from "./DsaHome";
+import PythonLearning from "./PythonLearning";
+import PythonHome from "./PythonHome";
 
 const PROGRESS_KEY = "placement-hub-python-progress-v1";
 

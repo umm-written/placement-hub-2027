@@ -2,9 +2,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import PythonCodingModule from "./PythonCodingModule";
-import { pythonLessons } from "../data/pythonLessons";
+import { pythonLessons } from "../../data/pythonLessons";
 
-vi.mock("./python-coding/PythonHome", () => ({
+vi.mock("./PythonHome", () => ({
   default: ({ onOpenPythonLearning }) => (
     <button onClick={onOpenPythonLearning}>
       Open Python Learning
@@ -12,7 +12,7 @@ vi.mock("./python-coding/PythonHome", () => ({
   ),
 }));
 
-vi.mock("./python-coding/PythonLearning", () => ({
+vi.mock("./PythonLearning", () => ({
   default: ({
     pythonLessons,
     completedLessons,
@@ -32,7 +32,7 @@ vi.mock("./python-coding/PythonLearning", () => ({
   ),
 }));
 
-vi.mock("./python-coding/PythonLessonView", () => ({
+vi.mock("./PythonLessonView", () => ({
   default: ({ lesson, isCompleted, onToggleComplete }) => (
     <div>
       <h1>{lesson.title}</h1>
@@ -44,19 +44,19 @@ vi.mock("./python-coding/PythonLessonView", () => ({
   ),
 }));
 
-vi.mock("./python-coding/DsaProblemView", () => ({
+vi.mock("./DsaProblemView", () => ({
   default: () => <div>DSA Problem</div>,
 }));
 
-vi.mock("./python-coding/ComplexityLesson", () => ({
+vi.mock("./ComplexityLesson", () => ({
   default: () => <div>Complexity Lesson</div>,
 }));
 
-vi.mock("./python-coding/DsaTopicView", () => ({
+vi.mock("./DsaTopicView", () => ({
   default: () => <div>DSA Topic</div>,
 }));
 
-vi.mock("./python-coding/DsaHome", () => ({
+vi.mock("./DsaHome", () => ({
   default: () => <div>DSA Home</div>,
 }));
 

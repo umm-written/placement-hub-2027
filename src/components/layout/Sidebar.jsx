@@ -1,12 +1,5 @@
-
 import navigation from "./navigation";
-
-import {
-  Settings,
-  ChevronRight,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ChevronRight, Sparkles, X } from "lucide-react";
 
 export default function Sidebar({
   active,
@@ -35,9 +28,7 @@ export default function Sidebar({
             </div>
 
             <div>
-              <h1 className="font-bold text-slate-900">
-                Placement Hub
-              </h1>
+              <h1 className="font-bold text-slate-900">Placement Hub</h1>
               <p className="text-xs text-slate-400">
                 Your journey, your pace.
               </p>
@@ -47,6 +38,7 @@ export default function Sidebar({
           <button
             className="lg:hidden"
             onClick={() => setOpen(false)}
+            aria-label="Close navigation menu"
           >
             <X size={20} />
           </button>
@@ -56,7 +48,7 @@ export default function Sidebar({
           Workspace
         </p>
 
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 space-y-1" aria-label="Main navigation">
           {navigation.map(({ name, icon: Icon }) => (
             <button
               key={name}
@@ -64,6 +56,7 @@ export default function Sidebar({
                 setActive(name);
                 setOpen(false);
               }}
+              aria-current={active === name ? "page" : undefined}
               className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
                 active === name
                   ? "bg-violet-50 text-violet-700"
@@ -74,10 +67,7 @@ export default function Sidebar({
               {name}
 
               {active === name && (
-                <ChevronRight
-                  size={16}
-                  className="ml-auto"
-                />
+                <ChevronRight size={16} className="ml-auto" />
               )}
             </button>
           ))}
@@ -85,20 +75,11 @@ export default function Sidebar({
 
         <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 p-4 text-white">
           <Sparkles size={20} className="mb-3" />
-
-          <p className="font-semibold">
-            Small steps count.
-          </p>
-
+          <p className="font-semibold">Small steps count.</p>
           <p className="mt-1 text-xs leading-relaxed text-violet-100">
             You don't need to be perfect. Just keep showing up.
           </p>
         </div>
-
-        <button className="mt-5 flex items-center gap-3 px-3 py-2 text-sm text-slate-500">
-          <Settings size={18} />
-          Settings
-        </button>
       </aside>
     </>
   );
