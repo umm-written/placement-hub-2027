@@ -284,7 +284,7 @@ export default function StudyTimer({
     ((DURATION - remaining) / DURATION) * 100;
 
   return (
-    <div className="rounded-2xl border border-violet-100 bg-white p-5 sm:p-6">
+    <div className="ph-panel p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -335,13 +335,13 @@ export default function StudyTimer({
 
       <div className="mt-6 flex flex-col items-center">
         <div
-          className="relative flex h-44 w-44 items-center justify-center rounded-full"
+          className="relative flex h-48 w-48 items-center justify-center sm:h-52 sm:w-52 rounded-full"
           style={{
-            background: `conic-gradient(#8b5cf6 ${percentage}%, #f1f0f5 ${percentage}% 100%)`,
+            background: `conic-gradient(#285640 ${percentage}%, #e5e1d7 ${percentage}% 100%)`,
           }}
         >
-          <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full bg-white">
-            <span className="text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="flex h-40 w-40 flex-col items-center justify-center rounded-full bg-[#fefdf9] sm:h-44 sm:w-44">
+            <span className="text-4xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-5xl">
               {formattedTime}
             </span>
 
